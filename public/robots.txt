@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /api/
+Sitemap: https://shchilno.com.ua/sitemap.xml

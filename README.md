@@ -1,0 +1,37 @@
+# Щільно — магазин дверних ущільнювачів
+
+Статичний сайт (HTML/CSS/JS) + serverless-функція `api/order.js`, що відправляє замовлення в Telegram.
+
+```
+data/products.json   товари, кольори, ціни, контакти (єдине джерело даних)
+scripts/build.js     генерує public/ (головна, 10 сторінок товарів, кошик, sitemap, robots)
+public/              готовий сайт (коміту підлягає і він)
+api/order.js         POST /api/order -> Telegram (токен лише на сервері)
+```
+
+## 1. Telegram-бот
+1. У @BotFather: `/newbot` → отримайте **TELEGRAM_BOT_TOKEN**.
+2. Напишіть своєму боту будь-яке повідомлення (або додайте його в групу).
+3. Відкрийте `https://api.telegram.org/bot<TOKEN>/getUpdates` → знайдіть `"chat":{"id":...}` — це **TELEGRAM_CHAT_ID** (для груп починається з `-`).
+
+## 2. GitHub
+```bash
+git init && git add . && git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/<user>/shchilno.git
+git push -u origin main
+```
+
+## 3. Vercel
+1. vercel.com → **Add New → Project** → імпортуйте репозиторій. Framework Preset: **Other** (налаштування беруться з `vercel.json`).
+2. **Settings → Environment Variables**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL` (напр. `https://shchilno.com.ua`). Усі три для Production.
+3. **Deploy**. Після зміни змінних зробіть Redeploy.
+4. **Settings → Domains** → додайте домен і пропишіть DNS-записи, які покаже Vercel.
+
+## Зміни
+- Товари/ціни/контакти: правте `data/products.json`, виконайте `npm run build`, закомітьте. (Vercel також запускає build сам.)
+- Локально з API: `npx vercel dev` (потрібен `.env.local` за зразком `.env.example`).
+- Фото товарів: покладіть у `public/assets/img/` і додайте `<img>` у шаблон `scripts/build.js` (зараз — SVG-профілі).
+
+## Безпека
+Ціни перераховуються на сервері, токен ніколи не потрапляє в браузер, є honeypot-поле та ліміт 5 замовлень / 10 хв з IP.
