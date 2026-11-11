@@ -1,7 +1,7 @@
 // Генерує статичні сторінки в public/ з data/products.json:  node scripts/build.js
 const fs = require('fs'), path = require('path');
 const D = require('../data/products.json'), S = D.site, P = D.products, C = D.colors;
-const SITE = (process.env.SITE_URL || 'https://shchilno.pp.ua').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://shchilno.com.ua').replace(/\/$/, '');
 const out = path.join(__dirname, '..', 'public');
 const w = (f, t) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
 const SH = { h: 'M26 50V32H12L30 8l18 24H34v18z', p: 'M24 50V30h-8V10h28v20h-8v20z', d: 'M25 50V34a14 14 0 1 1 10 0v16z', w: 'M20 50V34l-8-6 6-4 12 8 12-8 6 4-8 6v16z' };
