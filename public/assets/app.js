@@ -5,6 +5,8 @@ function sv(c){try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}bd()}
 function bd(){var n=ld().length,e=$("cc");if(e){e.textContent=n||"";e.style.display=n?"inline-grid":"none"}}
 function uah(n){return n+" ₴"}
 bd();
+// Галерея
+q(".th").forEach(function(b){b.onclick=function(){$("gm").src=b.dataset.s;q(".th").forEach(function(o){o.setAttribute("aria-pressed",o===b)})}});
 // Сторінка товару
 var pd=$("pd");
 if(pd){var base=+pd.dataset.price,x=JSON.parse(pd.dataset.x||"{}"),col=pd.dataset.c0||"",mi=$("mi");

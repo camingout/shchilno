@@ -31,7 +31,7 @@ git push -u origin main
 ## Зміни
 - Товари/ціни/контакти: правте `data/products.json`, виконайте `npm run build`, закомітьте. (Vercel також запускає build сам.)
 - Локально з API: `npx vercel dev` (потрібен `.env.local` за зразком `.env.example`).
-- Фото товарів: покладіть у `public/assets/img/` і додайте `<img>` у шаблон `scripts/build.js` (зараз — SVG-профілі).
+- Фото товарів: див. розділ «Фото товарів» нижче.
 
 ## Безпека
 Ціни перераховуються на сервері, токен ніколи не потрапляє в браузер, є honeypot-поле та ліміт 5 замовлень / 10 хв з IP.
@@ -42,3 +42,11 @@ git push -u origin main
    - `configured:false` → не задані `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` для Production; додайте й зробіть **Redeploy**.
 2. `configured:true`, але замовлення не йде → Vercel → Project → **Logs** (рядок `Telegram error`): `chat not found` = напишіть боту `/start` або додайте його в групу; `Unauthorized` = хибний токен.
 3. У консолі браузера (F12) при помилці виводиться `order failed` з кодом відповіді.
+
+## Фото товарів
+Покладіть файли в `public/assets/img/<slug>/` — наприклад `public/assets/img/ud-002/1.jpg`, `2.jpg`, `3.jpg`.
+- `<slug>` береться з `data/products.json` (`ud-001`, `ud-002`, `ud-002-1`, `ud-004-1` …).
+- Формати: jpg, png, webp. Порядок за номером у назві; **перше фото — обкладинка** в каталозі й у соцмережах (og:image).
+- Є 2+ фото — на сторінці товару зʼявляються мініатюри. Немає фото — показується SVG-профіль.
+- Розмір: до ~1200 px по ширині, до 200–300 КБ на файл (стискайте через squoosh.app). Співвідношення 3:2 найкраще вписується в картки.
+- Після додавання: `npm run build`, потім `git add . && git commit && git push`.

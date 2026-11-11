@@ -8,15 +8,21 @@ const SH = { h: 'M26 50V32H12L30 8l18 24H34v18z', p: 'M24 50V30h-8V10h28v20h-8v2
 const svg = s => `<svg viewBox="0 0 60 56" aria-hidden="true"><path d="${SH[s]}"/></svg>`;
 const dot = c => `<span class="sw" style="background:${C[c]}" title="${c}"></span>`;
 const j = o => JSON.stringify(o).replace(/</g, '\\u003c');
-const logo = '<svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="var(--acc)"/><path d="M20 54V30h-6L32 11l18 19h-6v24h-6V28.5L32 20l-6 8.5V54z" fill="var(--on)"/><path d="M44 54V32" stroke="var(--hl)" stroke-width="5" stroke-linecap="round"/></svg>';
+const logo = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lc"><rect width="80" height="100"/></clipPath></defs><path d="M8 96V6H92V96H80V18H20V96Z" fill="var(--la)"/><rect x="24" y="22" width="52" height="74" fill="var(--lb)"/><circle cx="80" cy="58" r="13" fill="var(--bg)" clip-path="url(#lc)"/><circle cx="80" cy="58" r="8.5" fill="var(--la)"/><circle cx="35" cy="60" r="3.4" fill="var(--la)"/></svg>';
+// Фото товару: файли з public/assets/img/<slug>/ (1.jpg, 2.jpg …), перше — обкладинка
+const imgs = p => { try { return fs.readdirSync(path.join(out, 'assets', 'img', p.slug)).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(f => `/assets/img/${p.slug}/${f}`); } catch (e) { return []; } };
+const alt = (p, i) => `Ущільнювач ${p.code} для дверей, ${p.type}${i ? ', фото ' + (i + 1) : ''}`;
+const cover = p => { const im = imgs(p); return im.length ? `<div class="ph has"><img src="${im[0]}" alt="${alt(p, 0)}" loading="lazy"></div>` : `<div class="ph" style="--c:${p.colors[0] ? C[p.colors[0]] : '#b9c3c0'}">${svg(p.shape)}</div>`; };
+const gallery = (p, c0) => { const im = imgs(p); if (!im.length) return `<div class="ph big" id="ph" style="--c:${c0 ? C[c0] : '#b9c3c0'}">${svg(p.shape)}</div>`;
+  return `<div class="ph big has" id="ph"><img id="gm" src="${im[0]}" alt="${alt(p, 0)}"></div>` + (im.length > 1 ? `<div class="ths">${im.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : ''); };
 const minP = Math.min(...P.map(p => p.price));
 
-function page({ title, desc, url, body, ld = [] }) {
+function page({ title, desc, url, body, ld = [], img }) {
   return `<!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#0b6e6e">
+<title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#233d7a">
 <link rel="canonical" href="${SITE}${url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}"><meta property="og:locale" content="uk_UA">
+<meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}<meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 </head><body>
@@ -28,7 +34,7 @@ ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 <script src="/assets/app.js" defer></script></body></html>`;
 }
 
-const card = p => `<a class="card p" href="/product/${p.slug}"><div class="ph" style="--c:${p.colors[0] ? C[p.colors[0]] : '#b9c3c0'}">${svg(p.shape)}</div>
+const card = p => `<a class="card p" href="/product/${p.slug}">${cover(p)}
 <div><h3>${p.code}</h3><div class="tag">${p.type}</div></div><div class="dots">${p.colors.slice(0, 6).map(dot).join('')}${p.colors.length > 6 ? `<span class="tag">+${p.colors.length - 6}</span>` : ''}</div>
 <div class="pr"><b>${p.price} ₴</b><span class="tag">за 1 м</span></div></a>`;
 
@@ -60,17 +66,17 @@ w('index.html', page({
 
 // Сторінки товарів
 for (const p of P) {
-  const url = `/product/${p.slug}`, c0 = p.colors[0] || '';
+  const url = `/product/${p.slug}`, c0 = p.colors[0] || '', im = imgs(p);
   const rel = P.filter(x => x.id !== p.id).slice(0, 3);
   const title = `Ущільнювач ${p.code} для міжкімнатних дверей — ${p.type} | купити від ${p.price} грн/м`;
   const spec = [['Модель', p.code], ['Тип профілю', p.type], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3–4 мм'], ['Мінімальне замовлення', '1 м'], ['Кольори', p.colors.length ? p.colors.join(', ') : 'уточнюйте']].filter(Boolean);
   w(`product/${p.slug}.html`, page({
-    title, url, desc: `${p.d} Ціна від ${p.price} грн/м, замовлення від 1 м, доставка по Україні.`.slice(0, 300),
-    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type})`, description: p.d, sku: p.id, brand: { '@type': 'Brand', name: S.name }, color: p.colors.join(', ') || undefined,
+    title, url, img: im[0], desc: `${p.d} Ціна від ${p.price} грн/м, замовлення від 1 м, доставка по Україні.`.slice(0, 300),
+    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type})`, description: p.d, sku: p.id, image: im.length ? im.map(u => SITE + u) : undefined, brand: { '@type': 'Brand', name: S.name }, color: p.colors.join(', ') || undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(p.price), availability: 'https://schema.org/InStock', priceValidUntil: `${new Date().getFullYear() + 1}-12-31` } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}</div>
-<div class="pg"><div class="ph big" id="ph" style="--c:${c0 ? C[c0] : '#b9c3c0'}">${svg(p.shape)}</div>
+<div class="pg"><div>${gallery(p, c0)}</div>
 <div id="pd" data-id="${p.id}" data-n="Ущільнювач ${p.code}" data-price="${p.price}" data-x='${j(p.x || {})}' data-c0="${c0}">
 <h1>Ущільнювач ${p.code} для дверей — ${p.type}</h1>
 <div class="pr"><b id="pp">${p.price} ₴</b><span class="tag">за 1 м</span></div>
@@ -105,6 +111,6 @@ fs.writeFileSync(apiFile, fs.readFileSync(apiFile, 'utf8').replace(/\/\*DATA\*\/
 const urls = ['/', ...P.map(p => `/product/${p.slug}`)];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
-const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b6e6e"/><path d="M20 54V30h-6L32 11l18 19h-6v24h-6V28.5L32 20l-6 8.5V54z" fill="#fff"/><path d="M44 54V32" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/></svg>';
+const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#fff"/><g transform="translate(10 10) scale(.8)"><clipPath id="c"><rect width="80" height="100"/></clipPath><path d="M8 96V6H92V96H80V18H20V96Z" fill="#233d7a"/><rect x="24" y="22" width="52" height="74" fill="#47c7f6"/><circle cx="80" cy="58" r="13" fill="#ffffff" clip-path="url(#c)"/><circle cx="80" cy="58" r="8.5" fill="#233d7a"/><circle cx="35" cy="60" r="3.4" fill="#233d7a"/></g></svg>';
 w('favicon.svg', mark); w('logo.svg', mark);
 console.log('Згенеровано сторінок:', urls.length + 1, '→', out);
