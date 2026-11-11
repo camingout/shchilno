@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /cart
 Disallow: /api/
-Sitemap: https://shchilno.com.ua/sitemap.xml
+Sitemap: https://shchilno.pp.ua/sitemap.xml
