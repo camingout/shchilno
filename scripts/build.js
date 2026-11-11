@@ -31,6 +31,7 @@ ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
+<meta name="google-site-verification" content="QkXJJl1fti_Yt3cbteSL_iLfUC5ue7Y2FAFC6Y1rwcs" />
 </head><body>
 <header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} — на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/#pick">Як підібрати</a><a href="/#faq">Питання</a></nav>
