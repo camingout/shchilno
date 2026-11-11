@@ -1,18 +1,22 @@
 // Vercel Serverless Function: POST /api/order -> Telegram
-const D = require('../data/products.json');
+// Дані нижче генерує scripts/build.js з data/products.json — не редагуйте вручну
+const PRODUCTS = /*DATA*/[{"id":"ud001","code":"УД-001","price":21,"colors":["Білий","Сірий","Коричневий","Темно-коричневий","Прозорий","Бежевий 511","Чорний","Світло-коричневий 7117","Світло-сірий 305"]},{"id":"ud002","code":"УД-002","price":22,"colors":["Бежевий 508","Бежевий 511","Сірий","Темно-коричневий","Коричневий","Чорний","Світло-коричневий 7117"]},{"id":"ud0021","code":"УД-002.1","price":22,"colors":["Білий","Темно-коричневий","Сірий","Коричневий","Чорний"]},{"id":"ud003","code":"УД-003","price":22,"colors":[]},{"id":"ud004","code":"УД-004","price":22,"colors":["Білий","Бежевий 511","Темно-коричневий","Сірий","Коричневий","Прозорий","Чорний"],"x":{"Прозорий":1}},{"id":"ud0041","code":"УД-004.1","price":22,"colors":["Бежевий 508","Коричневий","Прозорий","Сірий","Бежевий 511","Темно-коричневий","Світло-коричневий 7117"],"x":{"Прозорий":2}},{"id":"ud005","code":"УД-005","price":27,"colors":["Білий","Бежевий 511","Коричневий","Темно-коричневий","Сірий","Прозорий","Чорний"]},{"id":"ud006","code":"УД-006","price":21,"colors":["Бежевий 508","Білий","Бежевий 511","Темно-коричневий","Коричневий","Чорний"]},{"id":"ud009","code":"УД-009","price":21,"colors":["Білий","Бежевий 511","Коричневий","Темно-коричневий","Сірий","Чорний"]},{"id":"ud010","code":"УД-010","price":21,"colors":["Сірий"]}]/*END*/;
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const hits = new Map();
-const fail = (res, code, error) => res.status(code).json({ ok: false, error });
+const fail = (res, code, error, why) => res.status(code).json({ ok: false, error, why });
 
-module.exports = async (req, res) => {
+async function handle(req, res) {
+  if (req.method === 'GET') { // діагностика: /api/order
+    return res.status(200).json({ ok: true, configured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), products: PRODUCTS.length, node: process.version });
+  }
   if (req.method !== 'POST') return fail(res, 405, 'method');
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
   const now = Date.now(), arr = (hits.get(ip) || []).filter(t => now - t < 600000);
   if (arr.length >= 5) return fail(res, 429, 'Забагато спроб, спробуйте пізніше');
   arr.push(now); hits.set(ip, arr);
 
-  let b = req.body;
-  try { if (typeof b === 'string') b = JSON.parse(b); } catch (e) { b = null; }
+  let b = null;
+  try { b = req.body; if (typeof b === 'string') b = JSON.parse(b); } catch (e) { b = null; }
   if (!b || typeof b !== 'object') return fail(res, 400, 'Некоректний запит');
   if (b.website) return res.status(200).json({ ok: true }); // honeypot
 
@@ -26,7 +30,7 @@ module.exports = async (req, res) => {
 
   let total = 0; const lines = [];
   for (const it of b.items) {
-    const p = D.products.find(x => x.id === it.id);
+    const p = PRODUCTS.find(x => x.id === it.id);
     const m = Math.floor(Number(it.m)), c = String(it.c || '');
     if (!p || !(m >= 1 && m <= 500) || (p.colors.length ? !p.colors.includes(c) : c)) return fail(res, 400, 'Некоректна позиція');
     const u = p.price + ((p.x && p.x[c]) || 0); // ціна рахується на сервері
@@ -35,7 +39,7 @@ module.exports = async (req, res) => {
   }
 
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) return fail(res, 500, 'Сервер не налаштований');
+  if (!token || !chat) { console.error('ENV missing: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID'); return fail(res, 500, 'Не вдалося відправити, зателефонуйте нам', 'env'); }
   const head = [`🛒 <b>Нове замовлення №${now.toString(36).toUpperCase()}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
   if (delivery) head.push(`📍 ${esc(delivery)}`);
   if (comment) head.push(`💬 ${esc(comment)}`);
@@ -46,9 +50,21 @@ module.exports = async (req, res) => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
     });
-    if (!r.ok) return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам');
+    if (!r.ok) {
+      console.error('Telegram error', r.status, await r.text().catch(() => ''));
+      return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'telegram');
+    }
     return res.status(200).json({ ok: true, total });
   } catch (e) {
-    return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам');
+    console.error('Telegram fetch failed', e);
+    return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'network');
+  }
+}
+
+module.exports = async (req, res) => {
+  try { await handle(req, res); }
+  catch (e) {
+    console.error('order handler crashed:', e && e.stack || e);
+    if (!res.headersSent) res.status(500).json({ ok: false, error: 'Не вдалося відправити, зателефонуйте нам', why: 'crash' });
   }
 };

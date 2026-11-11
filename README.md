@@ -35,3 +35,10 @@ git push -u origin main
 
 ## Безпека
 Ціни перераховуються на сервері, токен ніколи не потрапляє в браузер, є honeypot-поле та ліміт 5 замовлень / 10 хв з IP.
+
+## Якщо замовлення не відправляється
+1. Відкрийте `https://<ваш-сайт>/api/order` у браузері: має бути `{"ok":true,"configured":true}`.
+   - 404 → сайт відкрито без serverless-функції (file://, `python -m http.server`, GitHub Pages). Потрібен Vercel або `npx vercel dev`.
+   - `configured:false` → не задані `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` для Production; додайте й зробіть **Redeploy**.
+2. `configured:true`, але замовлення не йде → Vercel → Project → **Logs** (рядок `Telegram error`): `chat not found` = напишіть боту `/start` або додайте його в групу; `Unauthorized` = хибний токен.
+3. У консолі браузера (F12) при помилці виводиться `order failed` з кодом відповіді.

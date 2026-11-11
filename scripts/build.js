@@ -1,7 +1,7 @@
 // Генерує статичні сторінки в public/ з data/products.json:  node scripts/build.js
 const fs = require('fs'), path = require('path');
 const D = require('../data/products.json'), S = D.site, P = D.products, C = D.colors;
-const SITE = (process.env.SITE_URL || 'https://shchilno.pp.ua').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://shchilno.com.ua').replace(/\/$/, '');
 const out = path.join(__dirname, '..', 'public');
 const w = (f, t) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
 const SH = { h: 'M26 50V32H12L30 8l18 24H34v18z', p: 'M24 50V30h-8V10h28v20h-8v20z', d: 'M25 50V34a14 14 0 1 1 10 0v16z', w: 'M20 50V34l-8-6 6-4 12 8 12-8 6 4-8 6v16z' };
@@ -87,7 +87,7 @@ ${p.colors.length ? `<p style="margin:12px 0 0" class="tag">Колір: <b id="c
 // Кошик
 w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформлення замовлення на дверні ущільнювачі.', url: '/cart',
   body: `<div class="w"><section><h1>Кошик</h1><div class="cols"><div id="cart" class="card"></div>
-<form id="ord" class="card" style="display:grid;gap:12px" novalidate><h2>Контакти</h2>
+<form id="ord" class="card frm" novalidate><h2>Контакти</h2>
 <label>Імʼя<input name="name" required autocomplete="name"></label>
 <label>Телефон<input name="phone" type="tel" required autocomplete="tel" placeholder="+380…"></label>
 <label>Місто та відділення Нової пошти<input name="delivery" autocomplete="address-level2" placeholder="Київ, відділення №1"></label>
@@ -95,6 +95,11 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button>
 <p class="tag" style="margin:0">Ми зателефонуємо для підтвердження. Вартість доставки — за тарифами перевізника.</p></form></div></section></div>` }));
+
+// Вбудовуємо мінімальні дані товарів у api/order.js (функція не залежить від зовнішніх файлів)
+const apiFile = path.join(__dirname, '..', 'api', 'order.js');
+const slim = P.map(({ id, code, price, colors, x }) => ({ id, code, price, colors, ...(x ? { x } : {}) }));
+fs.writeFileSync(apiFile, fs.readFileSync(apiFile, 'utf8').replace(/\/\*DATA\*\/[\s\S]*?\/\*END\*\//, () => '/*DATA*/' + JSON.stringify(slim) + '/*END*/'));
 
 // SEO + фавікон
 const urls = ['/', ...P.map(p => `/product/${p.slug}`)];
