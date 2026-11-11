@@ -25,6 +25,12 @@ function page({ title, desc, url, body, ld = [], img }) {
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}<meta property="og:locale" content="uk_UA">
 <link rel="stylesheet" href="/assets/style.css">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NQ6MFHJ4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 </head><body>
 <header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} — на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/#pick">Як підібрати</a><a href="/#faq">Питання</a></nav>
