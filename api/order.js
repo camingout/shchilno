@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
     lines.push(`• ${esc(p.code)}${c ? ', ' + esc(c) : ''} — ${m} м × ${u} ₴ = ${u * m} ₴`);
   }
 
-  const token = process.env.6939076613:AAH5umneKiTP4cYrqpGMZR6xaSVW0WK7wGw, chat = process.env.449236929;
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return fail(res, 500, 'Сервер не налаштований');
   const head = [`🛒 <b>Нове замовлення №${now.toString(36).toUpperCase()}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
   if (delivery) head.push(`📍 ${esc(delivery)}`);
