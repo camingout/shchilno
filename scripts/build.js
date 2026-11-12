@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const hv = f => crypto.createHash('md5').update(fs.readFileSync(path.join(out, 'assets', f))).digest('hex').slice(0, 8);
 const V = { css: hv('style.css'), js: hv('app.js') }; // ?v=… скидає кеш браузера після кожної зміни файлу
 const GA = /^G-[A-Z0-9]{4,}$/.test(process.env.GA_ID || '') ? process.env.GA_ID : '';
-if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX — значення проігноровано');
+if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX - значення проігноровано');
 const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
 const GATAG = GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)}});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});try{var c=localStorage.getItem('shchilno_consent');if(c){var s=c==='yes'?'granted':'denied';gtag('consent','update',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s})}}catch(e){}gtag('js',new Date());gtag('config','${GA}');</script>` : '';
 const VER = [...new Set([process.env.GSC_VERIFY, process.env.GMC_VERIFY].flatMap(x => (x || '').split(',')).map(x => x.trim().replace(/["<>]/g, '')).filter(Boolean))].map(c => `<meta name="google-site-verification" content="${c}">`).join('');
@@ -44,12 +44,12 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 </head><body>
-<header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} — на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
+<header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} - на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/dostavka-i-oplata">Доставка й оплата</a><a href="/kontakty">Контакти</a></nav>
 <a class="btn o" href="/cart">Кошик <span id="cc"></span></a></div></header>
 <main>${body}</main>
 <footer><div class="w"><nav class="fl" aria-label="Інформація">${FL.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</nav>
-<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} — інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
+<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} - інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
 ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
 
@@ -62,26 +62,26 @@ const card = p => { const im = imgsFor(p, variants(p)[0].cs), src = im.col[0] ||
 const faq = [
   ['Який мінімальний метраж?', 'Від 1 метра. Відрізаємо рівно стільки, скільки потрібно, і відправляємо одним шматком.'],
   ['Скільки ущільнювача потрібно на одні двері?', 'На один стандартний дверний блок потрібно близько 5 м. Скористайтеся калькулятором.'],
-  ['Чи підійде ущільнювач для дверей без притвору?', 'Так, ущільнювачі застосовують і для полотен з притвором (фаскою), і без нього. Головне — правильно підібрати профіль і розташування паза.'],
+  ['Чи підійде ущільнювач для дверей без притвору?', 'Так, ущільнювачі застосовують і для полотен з притвором (фаскою), і без нього. Головне - правильно підібрати профіль і розташування паза.'],
   ['Який ущільнювач обрати для алюмінієвого короба?', 'Профіль УД-010 із шириною полиці 8,5 мм, сірого кольору.'],
   ['Як оплатити замовлення?', 'Переказом на рахунок ФОП після підтвердження замовлення. Реквізити з’являються на сторінці підтвердження та на сторінці «Доставка й оплата».']];
 w('index.html', page({
-  title: `Ущільнювач для міжкімнатних дверей — купити від ${minP} грн/м | ${S.name}`,
+  title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
   desc: `Врізні ущільнювачі для міжкімнатних дверей з ПВХ: ${P.length} профілів, 9 кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
   ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
-  body: `<section><div class="w"><h1>Ущільнювач для міжкімнатних дверей — від ${minP} грн/м</h1>
+  body: `<section><div class="w"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
 <p class="tag" style="font-size:1.05rem">Врізні ПВХ-ущільнювачі для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
 <ul class="pts"><li>Замовлення від 1 метра, одним шматком</li><li>${P.length} профілів і 9 кольорів під паз 3–4 мм</li><li>Допоможемо підібрати за фото дверної коробки</li><li>Нова пошта по Україні або самовивіз у Києві</li></ul>
 <div class="row"><a class="btn" href="#catalog">Обрати ущільнювач</a><a class="btn o" href="#calc">Скільки метрів?</a></div></div></section>
 <section id="calc" style="padding-top:0"><div class="w"><div class="card"><h2>Калькулятор метражу</h2><div class="grid">
 <label>Кількість дверей<input id="nd" type="number" min="1" value="1" inputmode="numeric"></label>
-<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} — ${p.type}</option>`).join('')}</select></label>
+<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} - ${p.type}</option>`).join('')}</select></label>
 <div id="cr" style="align-self:end"></div></div><p class="tag" style="margin:10px 0 0">На один стандартний дверний блок потрібно близько 5 м.</p></div></div></section>
 <section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2><div class="grid" data-list="catalog" data-name="Каталог">${P.map(card).join('')}</div></div></section>
 <section id="pick"><div class="w"><h2>Як підібрати ущільнювач</h2><p>Ущільнювач кріпиться ніжкою в паз коробки, який вибирають фрезою 3 або 4 мм. Перед замовленням виміряйте:</p>
 <ol class="steps"><li><b>Ширина площадки притвору</b><br>зазвичай 10–12 мм;</li><li><b>Глибина притвору</b><br>від неї залежить висота профілю;</li><li><b>Ширина паза</b><br>3 або 4 мм;</li><li><b>Розташування паза</b><br>по центру, зі зміщенням або в торці притвору.</li></ol>
-<p style="margin-top:14px">Не впевнені? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> — підберемо тип і колір разом.</p></div></section>
+<p style="margin-top:14px">Не впевнені? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> - підберемо тип і колір разом.</p></div></section>
 <section id="faq"><div class="w"><h2>Часті запитання</h2>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`
 }));
 
@@ -94,7 +94,7 @@ for (const p of P) for (const v of variants(p)) {
   const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3–4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
-    title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей — ${pr} грн/м`, url, img: imgs[0],
+    title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
     desc: `${p.d}${v.c ? ' Колір: ' + lc + '.' : ''} Ціна ${pr} грн за 1 м, від 1 м, Нова пошта або самовивіз.`.slice(0, 300),
     ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: 'ПВХ', image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
@@ -102,14 +102,14 @@ for (const p of P) for (const v of variants(p)) {
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
 <div class="pg"><div>${gal}</div>
 <div id="pd" data-id="${p.id}" data-vid="${vid(p, v)}" data-n="Ущільнювач ${p.code}" data-price="${pr}" data-c="${v.c}">
-<h1>Ущільнювач ${p.code} для дверей — ${p.type}${lc ? ', ' + lc : ''}</h1>
+<h1>Ущільнювач ${p.code} для дверей - ${p.type}${lc ? ', ' + lc : ''}</h1>
 <div class="pr"><b id="pp">${pr} ₴</b><span class="tag">за 1 м</span></div>
 ${p.colors.length ? `<p style="margin:12px 0 0" class="tag">Колір: <b style="color:var(--fg)">${v.c}</b></p><div class="sws" role="group" aria-label="Колір">${vs.map(x => `<a href="${vurl(p, x)}"${x.i === v.i ? ' aria-current="page"' : ''} aria-label="${x.c}" title="${x.c}" style="background:${C[x.c]}"></a>`).join('')}</div>` : '<p class="tag">Колір уточнюйте при замовленні.</p>'}
 <div class="row"><div class="st"><button type="button" id="mn" aria-label="Менше">−</button><input id="mi" type="number" min="1" max="500" value="5" inputmode="numeric" aria-label="Метрів"><button type="button" id="pl" aria-label="Більше">+</button></div><span class="tag">метрів · <span id="sum"></span></span></div>
 <p class="tag" style="margin:8px 0 14px">На один дверний блок потрібно близько 5 м. В наявності. Нова пошта або самовивіз.</p>
 <button class="btn" id="add" type="button" style="width:100%">До кошика</button><p id="ok" class="ok" style="margin-top:10px"></p></div></div>
 <section style="padding-top:8px"><h2>Опис</h2><p>${p.d}</p><div class="card"><table>${spec.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table></div></section>
-<section style="padding-top:8px"><h2>Доставка, оплата, повернення</h2><p>Доставка Новою поштою або самовивіз у Києві. Оплата переказом на рахунок ФОП. Повернення й обмін — за законом, див. <a href="/dostavka-i-oplata">«Доставка й оплата»</a> та <a href="/povernennya">«Повернення та обмін»</a>. Не впевнені в профілі? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> або зателефонуйте: <a href="tel:${S.tel}">${S.phone}</a>.</p></section>
+<section style="padding-top:8px"><h2>Доставка, оплата, повернення</h2><p>Доставка Новою поштою або самовивіз у Києві. Оплата переказом на рахунок ФОП. Повернення й обмін - за законом, див. <a href="/dostavka-i-oplata">«Доставка й оплата»</a> та <a href="/povernennya">«Повернення та обмін»</a>. Не впевнені в профілі? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> або зателефонуйте: <a href="tel:${S.tel}">${S.phone}</a>.</p></section>
 <section style="padding-top:8px"><h2>Також дивіться</h2><div class="grid" data-list="related" data-name="Також дивіться">${rel.map(card).join('')}</div></section></div>`
   })); nPages++;
 }
@@ -125,7 +125,7 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <label id="dw">Місто та відділення Нової пошти<input name="delivery" autocomplete="address-level2" placeholder="Київ, відділення №1"></label>
 <label>Коментар<textarea name="comment" rows="3" placeholder="Розмір паза, питання"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p class="tag" style="margin:0">Оплата — переказом на рахунок ФОП після підтвердження замовлення; реквізити та номер замовлення з’являться на наступній сторінці. Доставка Новою поштою — за тарифами перевізника, сплачується при отриманні.</p>
+<p class="tag" style="margin:0">Оплата - переказом на рахунок ФОП після підтвердження замовлення; реквізити та номер замовлення з’являться на наступній сторінці. Доставка Новою поштою - за тарифами перевізника, сплачується при отриманні.</p>
 <label class="chk"><input type="checkbox" name="consent"><span>Погоджуюсь з <a href="/oferta" target="_blank">публічною офертою</a> та <a href="/konfidentsiinist" target="_blank">політикою конфіденційності</a></span></label>
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button></form></div></section></div>` }));
 
