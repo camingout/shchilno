@@ -30,7 +30,7 @@ if(pd){var u=+pd.dataset.price,col=pd.dataset.c||"",mi=$("mi"),base={id:pd.datas
  var up=function(){$("sum").textContent="Разом: "+uah(u*mv())};
  $("mn").onclick=function(){mi.value=Math.max(1,mv()-1);up()};$("pl").onclick=function(){mi.value=mv()+1;up()};mi.oninput=up;
  ev("view_item",{currency:CUR,value:u,items:[it(Object.assign({m:1},base))]});
- $("add").onclick=function(){var c=ld(),m=mv(),f=c.filter(function(i){return i.id===base.id&&i.c===col})[0];
+ $("add").onclick=function(){if(pd.dataset.na)return;var c=ld(),m=mv(),f=c.filter(function(i){return i.id===base.id&&i.c===col})[0];
   if(f){f.m=Math.min(500,f.m+m);f.v=base.v}else c.push(Object.assign({m:m},base));sv(c);
   ev("add_to_cart",{currency:CUR,value:u*m,items:[it(Object.assign({},base,{m:m}))]});
   $("ok").innerHTML='Додано ✓ <a href="/cart">Перейти до кошика</a>'};

@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const tag = (n, v) => v === undefined || v === '' ? '' : `      <g:${n}>${esc(v)}</g:${n}>\n`;
-module.exports = ({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand, out }) => {
+module.exports = ({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand, out, soldOut }) => {
   const CATEGORY = '6343'; // Hardware > Building Materials > Door Hardware (уточніть за таксономією Google)
   const items = [], missing = [], ids = new Set();
   for (const p of P) for (const v of variants(p)) {
@@ -16,7 +16,7 @@ module.exports = ({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand, out 
       tag('title', `Ущільнювач ${p.code} для міжкімнатних дверей, ${p.type}${lc ? ', ' + lc : ''} (ціна за 1 м)`) +
       tag('description', `${p.d}${v.c ? ' Колір: ' + v.c + '.' : ''} Ціна вказана за 1 метр; замовлення від 1 м одним шматком.`) +
       tag('link', SITE + vurl(p, v)) + tag('image_link', SITE + (first || conv)) + extra.map(u => tag('additional_image_link', u)).join('') +
-      tag('availability', 'in_stock') + tag('price', price(p, v.c).toFixed(2) + ' UAH') + tag('condition', 'new') +
+      tag('availability', soldOut(p, v) ? 'out_of_stock' : 'in_stock') + tag('price', price(p, v.c).toFixed(2) + ' UAH') + tag('condition', 'new') +
       tag('brand', brand) + tag('mpn', id.toUpperCase()) + tag('google_product_category', CATEGORY) +
       tag('product_type', 'Ущільнювачі для дверей > Врізні ущільнювачі') + tag('item_group_id', p.slug) + tag('color', v.c) + tag('material', 'ПВХ') +
       (p.shelf ? `      <g:product_detail>\n        <g:section_name>Характеристики</g:section_name>\n        <g:attribute_name>Ширина полиці</g:attribute_name>\n        <g:attribute_value>${esc(p.shelf)}</g:attribute_value>\n      </g:product_detail>\n` : '') + `    </item>\n`);
