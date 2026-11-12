@@ -72,7 +72,7 @@ w('index.html', page({
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   body: `<section><div class="w"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
 <p class="tag" style="font-size:1.05rem">Врізні ПВХ-ущільнювачі для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
-<ul class="pts"><li>Замовлення від 1 метра, одним шматком</li><li>${P.length} профілів і 9 кольорів під паз 3–4 мм</li><li>Допоможемо підібрати за фото дверної коробки</li><li>Нова пошта по Україні або самовивіз у Києві</li></ul>
+<ul class="pts"><li>Замовлення від 1 метра, одним шматком</li><li>${P.length} профілів і 9 кольорів під паз 3-4 мм</li><li>Допоможемо підібрати за фото дверної коробки</li><li>Нова пошта по Україні або самовивіз у Києві</li></ul>
 <div class="row"><a class="btn" href="#catalog">Обрати ущільнювач</a><a class="btn o" href="#calc">Скільки метрів?</a></div></div></section>
 <section id="calc" style="padding-top:0"><div class="w"><div class="card"><h2>Калькулятор метражу</h2><div class="grid">
 <label>Кількість дверей<input id="nd" type="number" min="1" value="1" inputmode="numeric"></label>
@@ -80,7 +80,7 @@ w('index.html', page({
 <div id="cr" style="align-self:end"></div></div><p class="tag" style="margin:10px 0 0">На один стандартний дверний блок потрібно близько 5 м.</p></div></div></section>
 <section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2><div class="grid" data-list="catalog" data-name="Каталог">${P.map(card).join('')}</div></div></section>
 <section id="pick"><div class="w"><h2>Як підібрати ущільнювач</h2><p>Ущільнювач кріпиться ніжкою в паз коробки, який вибирають фрезою 3 або 4 мм. Перед замовленням виміряйте:</p>
-<ol class="steps"><li><b>Ширина площадки притвору</b><br>зазвичай 10–12 мм;</li><li><b>Глибина притвору</b><br>від неї залежить висота профілю;</li><li><b>Ширина паза</b><br>3 або 4 мм;</li><li><b>Розташування паза</b><br>по центру, зі зміщенням або в торці притвору.</li></ol>
+<ol class="steps"><li><b>Ширина площадки притвору</b><br>зазвичай 10-12 мм;</li><li><b>Глибина притвору</b><br>від неї залежить висота профілю;</li><li><b>Ширина паза</b><br>3 або 4 мм;</li><li><b>Розташування паза</b><br>по центру, зі зміщенням або в торці притвору.</li></ol>
 <p style="margin-top:14px">Не впевнені? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> - підберемо тип і колір разом.</p></div></section>
 <section id="faq"><div class="w"><h2>Часті запитання</h2>${faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`
 }));
@@ -91,7 +91,7 @@ let nPages = 0;
 for (const p of P) for (const v of variants(p)) {
   const url = vurl(p, v), pr = price(p, v.c), vs = variants(p), im = imgsFor(p, v.cs), imgs = im.col.concat(im.gen), lc = v.c ? low(v.c) : '';
   const rel = P.filter(x => x.id !== p.id).slice(0, 3), alt = `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}, ${p.type}`;
-  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3–4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
+  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3-4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
