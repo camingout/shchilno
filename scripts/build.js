@@ -5,6 +5,15 @@ const SITE = (process.env.SITE_URL || `https://${S.domain}`).replace(/\/$/, '');
 const BRAND = process.env.FEED_BRAND || S.name;
 const root = path.join(__dirname, '..'), out = path.join(root, 'public');
 const w = (f, t) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
+const crypto = require('crypto');
+const hv = f => crypto.createHash('md5').update(fs.readFileSync(path.join(out, 'assets', f))).digest('hex').slice(0, 8);
+const V = { css: hv('style.css'), js: hv('app.js') }; // ?v=… скидає кеш браузера після кожної зміни файлу
+const GA = /^G-[A-Z0-9]{4,}$/.test(process.env.GA_ID || '') ? process.env.GA_ID : '';
+if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX — значення проігноровано');
+const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
+const GATAG = GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)}});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});try{var c=localStorage.getItem('shchilno_consent');if(c){var s=c==='yes'?'granted':'denied';gtag('consent','update',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s})}}catch(e){}gtag('js',new Date());gtag('config','${GA}');</script>` : '';
+const VER = [...new Set([process.env.GSC_VERIFY, process.env.GMC_VERIFY].flatMap(x => (x || '').split(',')).map(x => x.trim().replace(/["<>]/g, '')).filter(Boolean))].map(c => `<meta name="google-site-verification" content="${c}">`).join('');
+const BANNER = GA ? `<div id="cbn" class="cookie" role="dialog" aria-label="Cookie" hidden><p>Ми використовуємо cookie для статистики відвідувань. <a href="/konfidentsiinist">Докладніше</a></p><div class="row"><button class="btn" id="cby" type="button">Добре</button><button class="btn o" id="cbo" type="button">Відхилити</button></div></div>` : '';
 if (/\[.*\]/.test(L.fop)) { const m = 'у data/products.json → legal.fop лишився шаблон [ПІБ ФОП]: вкажіть ПІБ підприємця'; if (process.env.VERCEL) { console.error('ПОМИЛКА: ' + m); process.exit(1); } console.warn('УВАГА: ' + m); }
 const SH = { h: 'M26 50V32H12L30 8l18 24H34v18z', p: 'M24 50V30h-8V10h28v20h-8v20z', d: 'M25 50V34a14 14 0 1 1 10 0v16z', w: 'M20 50V34l-8-6 6-4 12 8 12-8 6 4-8 6v16z' };
 const svg = s => `<svg viewBox="0 0 60 56" aria-hidden="true"><path d="${SH[s]}"/></svg>`;
@@ -27,12 +36,12 @@ const FL = [['Про нас', '/pro-nas'], ['Контакти', '/kontakty'], ['
 
 function page({ title, desc, url, body, ld = [], img, noindex }) {
   return `<!DOCTYPE html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="uk" data-brand="${BRAND}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#233d7a">
-${noindex ? '<meta name="robots" content="noindex">' : ''}${process.env.GMC_VERIFY ? `<meta name="google-site-verification" content="${process.env.GMC_VERIFY}">` : ''}
+${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
 <link rel="canonical" href="${SITE}${url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}"><meta property="og:locale" content="uk_UA">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 </head><body>
 <header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} — на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
@@ -40,12 +49,12 @@ ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 <a class="btn o" href="/cart">Кошик <span id="cc"></span></a></div></header>
 <main>${body}</main>
 <footer><div class="w"><nav class="fl" aria-label="Інформація">${FL.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</nav>
-<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} — інтернет-магазин дверних ущільнювачів.</p></div></footer>
-<script src="/assets/app.js" defer></script></body></html>`;
+<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} — інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
+${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
 
 const card = p => { const im = imgsFor(p, variants(p)[0].cs), src = im.col[0] || im.gen[0];
-  return `<a class="card p" href="/product/${p.slug}">${src ? `<div class="ph has"><img src="${src}" alt="Ущільнювач ${p.code}, ${p.type}" loading="lazy"></div>` : `<div class="ph" style="--c:${p.colors[0] ? C[p.colors[0]] : '#b9c3c0'}">${svg(p.shape)}</div>`}
+  return `<a class="card p" href="/product/${p.slug}" data-vid="${vid(p, variants(p)[0])}" data-n="Ущільнювач ${p.code}" data-p="${p.price}">${src ? `<div class="ph has"><img src="${src}" alt="Ущільнювач ${p.code}, ${p.type}" loading="lazy"></div>` : `<div class="ph" style="--c:${p.colors[0] ? C[p.colors[0]] : '#b9c3c0'}">${svg(p.shape)}</div>`}
 <div><h3>${p.code}</h3><div class="tag">${p.type}</div></div><div class="dots">${p.colors.slice(0, 6).map(dot).join('')}${p.colors.length > 6 ? `<span class="tag">+${p.colors.length - 6}</span>` : ''}</div>
 <div class="pr"><b>${p.price} ₴</b><span class="tag">за 1 м</span></div></a>`; };
 
@@ -69,7 +78,7 @@ w('index.html', page({
 <label>Кількість дверей<input id="nd" type="number" min="1" value="1" inputmode="numeric"></label>
 <label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} — ${p.type}</option>`).join('')}</select></label>
 <div id="cr" style="align-self:end"></div></div><p class="tag" style="margin:10px 0 0">На один стандартний дверний блок потрібно близько 5 м.</p></div></div></section>
-<section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2><div class="grid">${P.map(card).join('')}</div></div></section>
+<section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2><div class="grid" data-list="catalog" data-name="Каталог">${P.map(card).join('')}</div></div></section>
 <section id="pick"><div class="w"><h2>Як підібрати ущільнювач</h2><p>Ущільнювач кріпиться ніжкою в паз коробки, який вибирають фрезою 3 або 4 мм. Перед замовленням виміряйте:</p>
 <ol class="steps"><li><b>Ширина площадки притвору</b><br>зазвичай 10–12 мм;</li><li><b>Глибина притвору</b><br>від неї залежить висота профілю;</li><li><b>Ширина паза</b><br>3 або 4 мм;</li><li><b>Розташування паза</b><br>по центру, зі зміщенням або в торці притвору.</li></ol>
 <p style="margin-top:14px">Не впевнені? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> — підберемо тип і колір разом.</p></div></section>
@@ -92,7 +101,7 @@ for (const p of P) for (const v of variants(p)) {
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
 <div class="pg"><div>${gal}</div>
-<div id="pd" data-id="${p.id}" data-n="Ущільнювач ${p.code}" data-price="${pr}" data-c="${v.c}">
+<div id="pd" data-id="${p.id}" data-vid="${vid(p, v)}" data-n="Ущільнювач ${p.code}" data-price="${pr}" data-c="${v.c}">
 <h1>Ущільнювач ${p.code} для дверей — ${p.type}${lc ? ', ' + lc : ''}</h1>
 <div class="pr"><b id="pp">${pr} ₴</b><span class="tag">за 1 м</span></div>
 ${p.colors.length ? `<p style="margin:12px 0 0" class="tag">Колір: <b style="color:var(--fg)">${v.c}</b></p><div class="sws" role="group" aria-label="Колір">${vs.map(x => `<a href="${vurl(p, x)}"${x.i === v.i ? ' aria-current="page"' : ''} aria-label="${x.c}" title="${x.c}" style="background:${C[x.c]}"></a>`).join('')}</div>` : '<p class="tag">Колір уточнюйте при замовленні.</p>'}
@@ -101,7 +110,7 @@ ${p.colors.length ? `<p style="margin:12px 0 0" class="tag">Колір: <b style
 <button class="btn" id="add" type="button" style="width:100%">До кошика</button><p id="ok" class="ok" style="margin-top:10px"></p></div></div>
 <section style="padding-top:8px"><h2>Опис</h2><p>${p.d}</p><div class="card"><table>${spec.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table></div></section>
 <section style="padding-top:8px"><h2>Доставка, оплата, повернення</h2><p>Доставка Новою поштою або самовивіз у Києві. Оплата переказом на рахунок ФОП. Повернення й обмін — за законом, див. <a href="/dostavka-i-oplata">«Доставка й оплата»</a> та <a href="/povernennya">«Повернення та обмін»</a>. Не впевнені в профілі? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> або зателефонуйте: <a href="tel:${S.tel}">${S.phone}</a>.</p></section>
-<section style="padding-top:8px"><h2>Також дивіться</h2><div class="grid">${rel.map(card).join('')}</div></section></div>`
+<section style="padding-top:8px"><h2>Також дивіться</h2><div class="grid" data-list="related" data-name="Також дивіться">${rel.map(card).join('')}</div></section></div>`
   })); nPages++;
 }
 
@@ -121,7 +130,7 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button></form></div></section></div>` }));
 
 // Службові сторінки
-const SP = require('./pages.js')({ S, L, SITE });
+const SP = require('./pages.js')({ S, L, SITE, GA: !!GA });
 for (const s of SP) w(`${s.slug}.html`, page({ title: s.title, desc: s.desc, url: '/' + s.slug, body: s.body, noindex: s.noindex }));
 
 // SEO, фавікон, фід
