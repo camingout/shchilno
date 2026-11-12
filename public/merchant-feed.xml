@@ -221,10 +221,35 @@
       </g:product_detail>
     </item>
     <item>
+      <g:id>ud-002-bilyi</g:id>
+      <g:title>Ущільнювач УД-002 для міжкімнатних дверей, Будиночком, 12 мм, білий (ціна за 1 м)</g:title>
+      <g:description>Недорогий фальцевий ущільнювач з ПВХ «будиночком» із полицею 12 мм для міжкімнатних дверей. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-002</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-002/bilyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-002/1.jpg</g:additional_image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-002/2.jpg</g:additional_image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-002/3.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-002-BILYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-002</g:item_group_id>
+      <g:color>Білий</g:color>
+      <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
+    </item>
+    <item>
       <g:id>ud-002-bezhevyi-508</g:id>
       <g:title>Ущільнювач УД-002 для міжкімнатних дверей, Будиночком, 12 мм, бежевий 508 (ціна за 1 м)</g:title>
       <g:description>Недорогий фальцевий ущільнювач з ПВХ «будиночком» із полицею 12 мм для міжкімнатних дверей. Колір: Бежевий 508. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
-      <g:link>https://shchilno.pp.ua/product/ud-002</g:link>
+      <g:link>https://shchilno.pp.ua/product/ud-002-bezhevyi-508</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-002/bezhevyi-508.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-002/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-002/2.jpg</g:additional_image_link>
