@@ -27,14 +27,23 @@ q(".grid[data-list]").forEach(function(g){
 var pd=$("pd");
 if(pd){var u=+pd.dataset.price,col=pd.dataset.c||"",mi=$("mi"),base={id:pd.dataset.id,v:pd.dataset.vid,c:col,n:pd.dataset.n,u:u};
  var mv=function(){return Math.max(1,Math.min(500,+mi.value||1))};
- var up=function(){$("sum").textContent="Разом: "+uah(u*mv())};
- $("mn").onclick=function(){mi.value=Math.max(1,mv()-1);up()};$("pl").onclick=function(){mi.value=mv()+1;up()};mi.oninput=up;
+ var up=function(){$("sum").textContent=uah(u*mv());q(".qk .chip").forEach(function(c){c.setAttribute("aria-pressed",+c.dataset.m===mv())})};
+ $("mn").onclick=function(){mi.value=Math.max(1,mv()-1);up()};$("pl").onclick=function(){mi.value=mv()+1;up()};mi.oninput=up;q(".qk .chip").forEach(function(c){c.onclick=function(){mi.value=c.dataset.m;up()}});
  ev("view_item",{currency:CUR,value:u,items:[it(Object.assign({m:1},base))]});
  $("add").onclick=function(){if(pd.dataset.na)return;var c=ld(),m=mv(),f=c.filter(function(i){return i.id===base.id&&i.c===col})[0];
   if(f){f.m=Math.min(500,f.m+m);f.v=base.v}else c.push(Object.assign({m:m},base));sv(c);
   ev("add_to_cart",{currency:CUR,value:u*m,items:[it(Object.assign({},base,{m:m}))]});
-  $("ok").innerHTML='Додано ✓ <a href="/cart">Перейти до кошика</a>'};
+  $("ok").innerHTML='Додано ✓ <a href="/cart">Перейти до кошика</a>';var ab=$("add");ab.textContent="Додано ✓";setTimeout(function(){ab.textContent="До кошика"},1800)};
  up()}
+// Головна: демо-профіль у героєві
+var hd=$("hd");
+if(hd){var hb=q("#hsw button");hb.forEach(function(b){b.onclick=function(){hb.forEach(function(o){o.setAttribute("aria-pressed",o===b)});hd.style.setProperty("--c",b.dataset.h);$("hn").textContent=b.dataset.t;$("hl").href=b.dataset.u}})}
+// Каталог: фільтр за кольором (картка веде на сторінку обраного кольору)
+var fc=$("fchips");
+if(fc){var cards=q("#cgrid a.card"),cm=cards.map(function(a){try{return JSON.parse(a.dataset.colors||"{}")}catch(e){return{}}}),hrefs=cards.map(function(a){return a.getAttribute("href")}),fb=q("#fchips button");
+ fb.forEach(function(b){b.onclick=function(){var c=b.dataset.c,n=0;fb.forEach(function(o){o.setAttribute("aria-pressed",o===b)});
+  cards.forEach(function(a,i){var u=c?cm[i][c]:hrefs[i];a.hidden=!u;if(u){n++;a.setAttribute("href",u);var ph=a.querySelector(".ph:not(.has)");if(ph)ph.style.setProperty("--c",c?b.dataset.h:a.dataset.h0)}});
+  $("fnone").hidden=n>0}})}
 // Калькулятор
 if($("nd")){var cf=function(){var n=Math.max(1,+$("nd").value||1),o=$("np").selectedOptions[0],m=n*5;$("cr").innerHTML="Потрібно приблизно <b>"+m+" м</b> · орієнтовно <b>"+uah(m*o.dataset.p)+"</b>"};$("nd").oninput=$("np").onchange=cf;cf()}
 // Кошик: view_cart, remove_from_cart, begin_checkout, add_shipping_info, add_payment_info
