@@ -24,8 +24,13 @@ async function handle(req, res) {
   const phone = String(b.phone || '').trim();
   const delivery = String(b.delivery || '').trim().slice(0, 200);
   const comment = String(b.comment || '').trim().slice(0, 500);
+  const email = String(b.email || '').trim().slice(0, 100);
+  const pickup = b.method === 'pickup';
   if (name.length < 2) return fail(res, 400, 'Вкажіть імʼя');
   if (!/^\+?[0-9\s()\-]{9,18}$/.test(phone)) return fail(res, 400, 'Вкажіть коректний телефон');
+  if (b.consent !== true) return fail(res, 400, 'Потрібна згода з умовами оферти');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'Вкажіть коректний e-mail');
+  if (!pickup && delivery.length < 5) return fail(res, 400, 'Вкажіть місто та відділення Нової пошти');
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 30) return fail(res, 400, 'Кошик порожній');
 
   let total = 0; const lines = [];
@@ -40,10 +45,12 @@ async function handle(req, res) {
 
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) { console.error('ENV missing: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID'); return fail(res, 500, 'Не вдалося відправити, зателефонуйте нам', 'env'); }
-  const head = [`🛒 <b>Нове замовлення №${now.toString(36).toUpperCase()}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
-  if (delivery) head.push(`📍 ${esc(delivery)}`);
+  const order = now.toString(36).toUpperCase();
+  const head = [`🛒 <b>Нове замовлення №${order}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
+  if (email) head.push(`✉️ ${esc(email)}`);
+  head.push(pickup ? '🏬 Самовивіз' : `🚚 Нова пошта: ${esc(delivery)}`);
   if (comment) head.push(`💬 ${esc(comment)}`);
-  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`].join('\n');
+  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`, '💳 Оплата: переказ на рахунок ФОП (чекаємо оплату)'].join('\n');
 
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -54,7 +61,7 @@ async function handle(req, res) {
       console.error('Telegram error', r.status, await r.text().catch(() => ''));
       return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'telegram');
     }
-    return res.status(200).json({ ok: true, total });
+    return res.status(200).json({ ok: true, total, order });
   } catch (e) {
     console.error('Telegram fetch failed', e);
     return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'network');
