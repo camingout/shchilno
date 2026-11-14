@@ -80,12 +80,12 @@ const faq = [
 const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C);
 const hbtn = (v, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
 w('index.html', page({
-  title: `Ущільнювач для міжкімнатних дверей — купити від ${minP} грн/м | ${S.name}`,
+  title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
   desc: `Врізні ущільнювачі для міжкімнатних дверей з ПВХ: ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
   ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   body: `<section class="hero"><div class="w"><div class="hero-card">
-<div class="hero-copy"><h1>Ущільнювач для міжкімнатних дверей — від ${minP} грн/м</h1>
+<div class="hero-copy"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
 <p>Врізні ПВХ-профілі для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
 <ul class="pts"><li>Від 1 метра, одним шматком</li><li>${P.length} профілів і ${ALLC.length} кольорів під паз 3–4 мм</li><li>Підберемо за фото дверної коробки</li></ul>
 <div class="row"><a class="btn cy" href="#catalog">Обрати профіль</a><a class="btn ghost" href="#calc">Скільки метрів?</a></div></div>
