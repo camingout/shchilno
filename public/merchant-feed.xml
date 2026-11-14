@@ -823,28 +823,10 @@
       <g:material>ПВХ</g:material>
     </item>
     <item>
-      <g:id>ud-006-bezhevyi-508</g:id>
-      <g:title>Ущільнювач УД-006 для міжкімнатних дверей, D-подібний, бежевий 508 (ціна за 1 м)</g:title>
-      <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Бежевий 508. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
-      <g:link>https://shchilno.pp.ua/product/ud-006</g:link>
-      <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/bezhevyi-508.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>21.00 UAH</g:price>
-      <g:condition>new</g:condition>
-      <g:brand>Щільно</g:brand>
-      <g:mpn>UD-006-BEZHEVYI-508</g:mpn>
-      <g:google_product_category>6343</g:google_product_category>
-      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
-      <g:item_group_id>ud-006</g:item_group_id>
-      <g:color>Бежевий 508</g:color>
-      <g:material>ПВХ</g:material>
-    </item>
-    <item>
       <g:id>ud-006-bilyi</g:id>
       <g:title>Ущільнювач УД-006 для міжкімнатних дверей, D-подібний, білий (ціна за 1 м)</g:title>
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
-      <g:link>https://shchilno.pp.ua/product/ud-006-bilyi</g:link>
+      <g:link>https://shchilno.pp.ua/product/ud-006</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/bilyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
