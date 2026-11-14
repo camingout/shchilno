@@ -744,7 +744,6 @@
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/bilyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -763,7 +762,6 @@
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Бежевий 511. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005-bezhevyi-511</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/bezhevyi-511.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -782,7 +780,6 @@
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/korychnevyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -801,7 +798,6 @@
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Темно-коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005-temno-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/temno-korychnevyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -820,7 +816,6 @@
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Сірий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005-siryi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/siryi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -834,31 +829,11 @@
       <g:material>ПВХ</g:material>
     </item>
     <item>
-      <g:id>ud-005-prozoryi</g:id>
-      <g:title>Ущільнювач УД-005 для міжкімнатних дверей, З бортиком (вусиком), прозорий (ціна за 1 м)</g:title>
-      <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Прозорий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
-      <g:link>https://shchilno.pp.ua/product/ud-005-prozoryi</g:link>
-      <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/prozoryi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
-      <g:availability>in_stock</g:availability>
-      <g:price>27.00 UAH</g:price>
-      <g:condition>new</g:condition>
-      <g:brand>Щільно</g:brand>
-      <g:mpn>UD-005-PROZORYI</g:mpn>
-      <g:google_product_category>6343</g:google_product_category>
-      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
-      <g:item_group_id>ud-005</g:item_group_id>
-      <g:color>Прозорий</g:color>
-      <g:material>ПВХ</g:material>
-    </item>
-    <item>
       <g:id>ud-005-chornyi</g:id>
       <g:title>Ущільнювач УД-005 для міжкімнатних дверей, З бортиком (вусиком), чорний (ціна за 1 м)</g:title>
       <g:description>Ущільнювач із бортиком (вусиком) для дерев’яних дверей: вусик щільніше прилягає до полотна. Колір: Чорний. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-005-chornyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-005/chornyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-005/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>27.00 UAH</g:price>
@@ -877,7 +852,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Бежевий 508. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/bezhevyi-508.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -896,7 +870,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006-bilyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/bilyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -915,7 +888,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Бежевий 511. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006-bezhevyi-511</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/bezhevyi-511.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -934,7 +906,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Темно-коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006-temno-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/temno-korychnevyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -953,7 +924,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/korychnevyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -972,7 +942,6 @@
       <g:description>D-подібний ущільнювач з ПВХ для міжкімнатних дерев’яних дверей; у розрізі профіль нагадує латинську D. Колір: Чорний. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-006-chornyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-006/chornyi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/1.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-006/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
@@ -992,7 +961,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/bilyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1016,7 +984,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009-bezhevyi-511</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/bezhevyi-511.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1040,7 +1007,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/korychnevyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1064,7 +1030,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009-temno-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/temno-korychnevyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1088,7 +1053,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009-siryi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/siryi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1112,7 +1076,6 @@
       <g:link>https://shchilno.pp.ua/product/ud-009-chornyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-009/chornyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/1.jpg</g:additional_image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-009/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
@@ -1135,7 +1098,6 @@
       <g:description>Дверний ущільнювач з ПВХ для дверей з алюмінієвим профілем короба, ширина полиці 8,5 мм. Колір: Сірий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-010</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-010/siryi.jpg</g:image_link>
-      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-010/1.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>21.00 UAH</g:price>
       <g:condition>new</g:condition>
