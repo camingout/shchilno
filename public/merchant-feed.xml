@@ -465,19 +465,129 @@
       </g:product_detail>
     </item>
     <item>
-      <g:id>ud-003</g:id>
-      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками (ціна за 1 м)</g:title>
-      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:id>ud-003-bilyi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, білий (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
       <g:link>https://shchilno.pp.ua/product/ud-003</g:link>
-      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:image_link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/bilyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
       <g:price>22.00 UAH</g:price>
       <g:condition>new</g:condition>
       <g:brand>Щільно</g:brand>
-      <g:mpn>UD-003</g:mpn>
+      <g:mpn>UD-003-BILYI</g:mpn>
       <g:google_product_category>6343</g:google_product_category>
       <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
       <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Білий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-bezhevyi-511</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, бежевий 511 (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Бежевий 511. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-bezhevyi-511</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/bezhevyi-511.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-BEZHEVYI-511</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Бежевий 511</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-temno-korychnevyi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, темно-коричневий (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Темно-коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-temno-korychnevyi</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/temno-korychnevyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-TEMNO-KORYCHNEVYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Темно-коричневий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-siryi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, сірий (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Сірий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-siryi</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/siryi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-SIRYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Сірий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-korychnevyi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, коричневий (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-korychnevyi</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/korychnevyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-KORYCHNEVYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Коричневий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-prozoryi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, прозорий (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Прозорий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-prozoryi</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/prozoryi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-PROZORYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Прозорий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
+      <g:id>ud-003-chornyi</g:id>
+      <g:title>Ущільнювач УД-003 для міжкімнатних дверей, З двома вусиками, чорний (ціна за 1 м)</g:title>
+      <g:description>Недорогий врізний ущільнювач із двома вусиками з модифікованого ПВХ для міжкімнатних дверей. Наявність кольорів уточнюйте при замовленні. Колір: Чорний. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-003-chornyi</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-003/chornyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-003/1.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-003-CHORNYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-003</g:item_group_id>
+      <g:color>Чорний</g:color>
       <g:material>ПВХ</g:material>
     </item>
     <item>
@@ -607,10 +717,28 @@
       <g:material>ПВХ</g:material>
     </item>
     <item>
+      <g:id>ud-004-1-bilyi</g:id>
+      <g:title>Ущільнювач УД-004.1 для міжкімнатних дверей, З бічною ніжкою, білий (ціна за 1 м)</g:title>
+      <g:description>Врізний ущільнювач із бічною ніжкою з ПВХ для міжкімнатних дверей. Прозорий колір — з доплатою 2 грн/м. Колір: Білий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
+      <g:link>https://shchilno.pp.ua/product/ud-004-1</g:link>
+      <g:image_link>https://shchilno.pp.ua/assets/img/ud-004-1/bilyi.jpg</g:image_link>
+      <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-004-1/2.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>22.00 UAH</g:price>
+      <g:condition>new</g:condition>
+      <g:brand>Щільно</g:brand>
+      <g:mpn>UD-004-1-BILYI</g:mpn>
+      <g:google_product_category>6343</g:google_product_category>
+      <g:product_type>Ущільнювачі для дверей &gt; Врізні ущільнювачі</g:product_type>
+      <g:item_group_id>ud-004-1</g:item_group_id>
+      <g:color>Білий</g:color>
+      <g:material>ПВХ</g:material>
+    </item>
+    <item>
       <g:id>ud-004-1-korychnevyi</g:id>
       <g:title>Ущільнювач УД-004.1 для міжкімнатних дверей, З бічною ніжкою, коричневий (ціна за 1 м)</g:title>
       <g:description>Врізний ущільнювач із бічною ніжкою з ПВХ для міжкімнатних дверей. Прозорий колір — з доплатою 2 грн/м. Колір: Коричневий. Ціна вказана за 1 метр; замовлення від 1 м одним шматком.</g:description>
-      <g:link>https://shchilno.pp.ua/product/ud-004-1</g:link>
+      <g:link>https://shchilno.pp.ua/product/ud-004-1-korychnevyi</g:link>
       <g:image_link>https://shchilno.pp.ua/assets/img/ud-004-1/korychnevyi.jpg</g:image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/ud-004-1/2.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
