@@ -82,7 +82,7 @@
    "slug": "ud-003",
    "code": "УД-003",
    "type": "З двома вусиками",
-   "shelf": "",
+   "shelf": "10 мм",
    "price": 22,
    "shape": "w",
    "colors": [
@@ -101,7 +101,7 @@
    "slug": "ud-004",
    "code": "УД-004",
    "type": "Р-подібний",
-   "shelf": "",
+   "shelf": "10 мм",
    "price": 22,
    "shape": "p",
    "colors": [
@@ -123,7 +123,7 @@
    "slug": "ud-004-1",
    "code": "УД-004.1",
    "type": "З бічною ніжкою",
-   "shelf": "",
+   "shelf": "11 мм",
    "price": 22,
    "shape": "p",
    "colors": [
@@ -144,7 +144,7 @@
    "slug": "ud-005",
    "code": "УД-005",
    "type": "З бортиком (вусиком)",
-   "shelf": "",
+   "shelf": "12 мм",
    "price": 27,
    "shape": "w",
    "colors": [
@@ -162,7 +162,7 @@
    "slug": "ud-006",
    "code": "УД-006",
    "type": "D-подібний",
-   "shelf": "",
+   "shelf": "9,5 мм",
    "price": 21,
    "shape": "d",
    "colors": [

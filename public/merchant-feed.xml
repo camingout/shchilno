@@ -481,6 +481,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Білий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-bezhevyi-511</g:id>
@@ -499,6 +504,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Бежевий 511</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-temno-korychnevyi</g:id>
@@ -517,6 +527,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Темно-коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-siryi</g:id>
@@ -535,6 +550,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Сірий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-korychnevyi</g:id>
@@ -553,6 +573,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-prozoryi</g:id>
@@ -571,6 +596,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Прозорий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-003-chornyi</g:id>
@@ -589,6 +619,11 @@
       <g:item_group_id>ud-003</g:item_group_id>
       <g:color>Чорний</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-bilyi</g:id>
@@ -607,6 +642,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Білий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-bezhevyi-511</g:id>
@@ -625,6 +665,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Бежевий 511</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-temno-korychnevyi</g:id>
@@ -643,6 +688,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Темно-коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-siryi</g:id>
@@ -661,6 +711,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Сірий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-korychnevyi</g:id>
@@ -679,6 +734,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-prozoryi</g:id>
@@ -697,6 +757,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Прозорий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-chornyi</g:id>
@@ -715,6 +780,11 @@
       <g:item_group_id>ud-004</g:item_group_id>
       <g:color>Чорний</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>10 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-bilyi</g:id>
@@ -733,6 +803,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Білий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-korychnevyi</g:id>
@@ -751,6 +826,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-prozoryi</g:id>
@@ -769,6 +849,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Прозорий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-siryi</g:id>
@@ -787,6 +872,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Сірий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-bezhevyi-511</g:id>
@@ -805,6 +895,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Бежевий 511</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-004-1-temno-korychnevyi</g:id>
@@ -823,6 +918,11 @@
       <g:item_group_id>ud-004-1</g:item_group_id>
       <g:color>Темно-коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>11 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-bilyi</g:id>
@@ -842,6 +942,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Білий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-bezhevyi-511</g:id>
@@ -861,6 +966,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Бежевий 511</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-korychnevyi</g:id>
@@ -880,6 +990,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-temno-korychnevyi</g:id>
@@ -899,6 +1014,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Темно-коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-siryi</g:id>
@@ -918,6 +1038,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Сірий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-005-chornyi</g:id>
@@ -937,6 +1062,11 @@
       <g:item_group_id>ud-005</g:item_group_id>
       <g:color>Чорний</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>12 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-006-bilyi</g:id>
@@ -955,6 +1085,11 @@
       <g:item_group_id>ud-006</g:item_group_id>
       <g:color>Білий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>9,5 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-006-bezhevyi-511</g:id>
@@ -973,6 +1108,11 @@
       <g:item_group_id>ud-006</g:item_group_id>
       <g:color>Бежевий 511</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>9,5 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-006-temno-korychnevyi</g:id>
@@ -991,6 +1131,11 @@
       <g:item_group_id>ud-006</g:item_group_id>
       <g:color>Темно-коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>9,5 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-006-korychnevyi</g:id>
@@ -1009,6 +1154,11 @@
       <g:item_group_id>ud-006</g:item_group_id>
       <g:color>Коричневий</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>9,5 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-006-chornyi</g:id>
@@ -1027,6 +1177,11 @@
       <g:item_group_id>ud-006</g:item_group_id>
       <g:color>Чорний</g:color>
       <g:material>ПВХ</g:material>
+      <g:product_detail>
+        <g:section_name>Характеристики</g:section_name>
+        <g:attribute_name>Ширина полиці</g:attribute_name>
+        <g:attribute_value>9,5 мм</g:attribute_value>
+      </g:product_detail>
     </item>
     <item>
       <g:id>ud-009-bilyi</g:id>
