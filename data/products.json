@@ -135,7 +135,7 @@
    "type": "З бічною ніжкою",
    "shelf": "11 мм",
    "material": "",
-   "mount": "3 мм",
+   "mount": "ніжкою в паз 3 мм",
    "price": 22,
    "shape": "p",
    "colors": [
@@ -178,7 +178,7 @@
    "type": "D-подібний",
    "shelf": "9,5 мм",
    "material": "",
-   "mount": "3 мм",
+   "mount": "ніжкою в паз 3 мм",
    "price": 21,
    "shape": "d",
    "colors": [
@@ -197,7 +197,7 @@
    "type": "М’який, полиця 9,5 мм",
    "shelf": "9,5 мм",
    "material": "",
-   "mount": "3 мм",
+   "mount": "ніжкою в паз 3 мм",
    "price": 21,
    "shape": "h",
    "colors": [
