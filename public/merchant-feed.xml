@@ -1198,7 +1198,7 @@
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/up-009/3.jpg</g:additional_image_link>
       <g:additional_image_link>https://shchilno.pp.ua/assets/img/up-009/4.jpg</g:additional_image_link>
       <g:availability>in_stock</g:availability>
-      <g:price>21.00 UAH</g:price>
+      <g:price>12.00 UAH</g:price>
       <g:condition>new</g:condition>
       <g:brand>Щільно</g:brand>
       <g:mpn>UP-009-PROZORYI</g:mpn>
@@ -1210,7 +1210,7 @@
       <g:product_detail>
         <g:section_name>Характеристики</g:section_name>
         <g:attribute_name>Ширина полиці</g:attribute_name>
-        <g:attribute_value>8,5 мм</g:attribute_value>
+        <g:attribute_value>2,3 мм</g:attribute_value>
       </g:product_detail>
     </item>
   </channel>
