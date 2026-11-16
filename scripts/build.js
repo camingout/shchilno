@@ -116,7 +116,7 @@ for (const p of P) for (const v of variants(p)) {
   const rel = P.filter(x => x.id !== p.id).slice(0, 3), alt = `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}, ${p.type}`;
   const na = soldOut(p, v);
   // const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3–4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
-  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', p.material || 'ПВХ (прозорий - Силікон)'], ['Кріплення', p.mount || 'ніжкою в паз 4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
+  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', p.material || 'ПВХ (прозорий - Силікон)'], ['Кріплення', p.mount || 'Ніжкою в паз 4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей — ${pr} грн/м`, url, img: imgs[0],
