@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const hv = f => crypto.createHash('md5').update(fs.readFileSync(path.join(out, 'assets', f))).digest('hex').slice(0, 8);
 const V = { css: hv('style.css'), js: hv('app.js') }; // ?v=… скидає кеш браузера після кожної зміни файлу
 const GA = /^G-[A-Z0-9]{4,}$/.test(process.env.GA_ID || '') ? process.env.GA_ID : '';
-if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX — значення проігноровано');
+if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX - значення проігноровано');
 const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
 const GATAG = GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)}});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});try{var c=localStorage.getItem('shchilno_consent');if(c){var s=c==='yes'?'granted':'denied';gtag('consent','update',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s})}}catch(e){}gtag('js',new Date());gtag('config','${GA}');</script>` : '';
 const VER = [...new Set([process.env.GSC_VERIFY, process.env.GMC_VERIFY].flatMap(x => (x || '').split(',')).map(x => x.trim().replace(/["<>]/g, '')).filter(Boolean))].map(c => `<meta name="google-site-verification" content="${c}">`).join('');
@@ -27,12 +27,12 @@ const variants = p => (p.colors.length ? p.colors : ['']).map((c, i) => ({ c, cs
 const vid = (p, v) => v.cs ? `${p.slug}-${v.cs}` : p.slug;
 const vurl = (p, v) => v.i === 0 ? `/product/${p.slug}` : `/product/${vid(p, v)}`; // перший колір = сторінка товару
 // Наявність: data/stock.json → "out": ["ud-004" (весь тип), "ud-004-prozoryi" (один колір)]
-let STOCK; try { STOCK = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stock.json'), 'utf8')); } catch (e) { console.error('ПОМИЛКА: data/stock.json — ' + (e.code === 'ENOENT' ? 'файл не знайдено' : 'синтаксична помилка (перевірте коми та лапки): ' + e.message)); process.exit(1); }
+let STOCK; try { STOCK = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stock.json'), 'utf8')); } catch (e) { console.error('ПОМИЛКА: data/stock.json - ' + (e.code === 'ENOENT' ? 'файл не знайдено' : 'синтаксична помилка (перевірте коми та лапки): ' + e.message)); process.exit(1); }
 const OUT = new Set((Array.isArray(STOCK.out) ? STOCK.out : []).map(x => String(x).trim()).filter(Boolean));
 const soldOut = (p, v) => OUT.has(p.slug) || OUT.has(vid(p, v));
 const ALLIDS = new Map(); for (const p of P) { ALLIDS.set(p.slug, `${p.code} (весь тип)`); for (const v of variants(p)) if (v.cs) ALLIDS.set(vid(p, v), `${p.code}, ${v.c}`); }
 const unknown = [...OUT].filter(x => !ALLIDS.has(x));
-if (unknown.length) { console.error('ПОМИЛКА: data/stock.json містить невідомі ідентифікатори: ' + unknown.join(', ') + '\nСписок дійсних — у data/stock-ids.txt'); process.exit(1); }
+if (unknown.length) { console.error('ПОМИЛКА: data/stock.json містить невідомі ідентифікатори: ' + unknown.join(', ') + '\nСписок дійсних - у data/stock-ids.txt'); process.exit(1); }
 fs.writeFileSync(path.join(root, 'data', 'stock-ids.txt'), '# Дозволені значення для data/stock.json → "out"\n# (скопіюйте ідентифікатор ліворуч; "ud-004" вимикає весь тип, "ud-004-prozoryi" лише колір)\n' + [...ALLIDS].map(([k, v]) => `${k.padEnd(28)} ${v}`).join('\n') + '\n');
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 // Фото: public/assets/img/<slug>/<колір>.jpg (для кольору) та 1.jpg, 2.jpg … (загальні)
@@ -54,12 +54,12 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 </head><body>
-<header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} — на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
+<header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} - на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/dostavka-i-oplata">Доставка й оплата</a><a href="/kontakty">Контакти</a></nav>
 <a class="btn o cartbtn" href="/cart" aria-label="Кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg><span>Кошик</span><span id="cc"></span></a></div></header>
 <main>${body}</main>
 <footer><div class="w"><nav class="fl" aria-label="Інформація">${FL.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</nav>
-<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} — інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
+<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} - інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
 ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
 
@@ -74,7 +74,7 @@ const card = p => { const vs = variants(p), im = imgsFor(p, vs[0].cs), src = im.
 const faq = [
   ['Який мінімальний метраж?', 'Від 1 метра. Відрізаємо рівно стільки, скільки потрібно, і відправляємо одним шматком.'],
   ['Скільки ущільнювача потрібно на одні двері?', 'На один стандартний дверний блок потрібно близько 5 м. Скористайтеся калькулятором.'],
-  ['Чи підійде ущільнювач для дверей без притвору?', 'Так, ущільнювачі застосовують і для полотен з притвором (фаскою), і без нього. Головне — правильно підібрати профіль і розташування паза.'],
+  ['Чи підійде ущільнювач для дверей без притвору?', 'Так, ущільнювачі застосовують і для полотен з притвором (фаскою), і без нього. Головне - правильно підібрати профіль і розташування паза.'],
   ['Який ущільнювач обрати для алюмінієвого короба?', 'Профіль УД-010 із шириною полиці 8,5 мм, сірого кольору.'],
   ['Як оплатити замовлення?', 'Переказом на рахунок ФОП після підтвердження замовлення. Реквізити з’являються на сторінці підтвердження та на сторінці «Доставка й оплата».']];
 const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C);
@@ -97,7 +97,7 @@ w('index.html', page({
 <div class="grid" id="cgrid" data-list="catalog" data-name="Каталог">${P.map(card).join('')}</div><p id="fnone" class="tag" hidden>Для цього кольору профілів немає.</p></div></section>
 <section id="calc"><div class="w"><h2>Як замовити</h2><div class="bento">
 <div class="card wide"><h3>Скільки метрів потрібно</h3><div class="calc"><label>Кількість дверей<input id="nd" type="number" min="1" value="1" inputmode="numeric"></label>
-<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} — ${p.type}</option>`).join('')}</select></label></div>
+<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} - ${p.type}</option>`).join('')}</select></label></div>
 <p id="cr" class="res" style="margin:10px 0 0"></p><p class="tag" style="margin:0">На один стандартний дверний блок потрібно близько 5 м.</p></div>
 <div class="card t-navy"><h3>Від 1 метра</h3><p>Відрізаємо потрібну довжину й відправляємо одним шматком.</p></div>
 <div class="card"><h3>Нова пошта або самовивіз</h3><p>Доставка у відділення по Україні. Самовивіз: ${S.address}.</p></div>
@@ -119,7 +119,7 @@ for (const p of P) for (const v of variants(p)) {
   const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', p.material || 'ПВХ (прозорий - Силікон)'], ['Кріплення', p.mount || 'Ніжкою в паз 4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
-    title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей — ${pr} грн/м`, url, img: imgs[0],
+    title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
     desc: `${p.d}${v.c ? ' Колір: ' + lc + '.' : ''} Ціна ${pr} грн за 1 м, від 1 м, Нова пошта або самовивіз.`.slice(0, 300),
     ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: 'ПВХ', image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
@@ -127,9 +127,9 @@ for (const p of P) for (const v of variants(p)) {
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
 <div class="pg"><div class="gal">${gal}</div>
 <div id="pd" class="buy" data-id="${p.id}" data-vid="${vid(p, v)}"${na ? ' data-na="1"' : ''} data-n="Ущільнювач ${p.code}" data-price="${pr}" data-c="${v.c}">
-<h1>Ущільнювач ${p.code} для дверей — ${p.type}${lc ? ', ' + lc : ''}</h1>
+<h1>Ущільнювач ${p.code} для дверей - ${p.type}${lc ? ', ' + lc : ''}</h1>
 <div class="pr"><b id="pp">${pr} ₴</b><span class="tag">за 1 м</span></div>
-${p.colors.length ? `<p class="lab">Колір: <b>${v.c}</b></p><div class="sws" role="group" aria-label="Колір">${vs.map(x => `<a href="${vurl(p, x)}"${x.i === v.i ? ' aria-current="page"' : ''}${soldOut(p, x) ? ' class="na"' : ''} aria-label="${x.c}${soldOut(p, x) ? ' (немає в наявності)' : ''}" title="${x.c}${soldOut(p, x) ? ' — немає в наявності' : ''}" style="background:${C[x.c]}"></a>`).join('')}</div>` : '<p class="tag">Колір уточнюйте при замовленні.</p>'}
+${p.colors.length ? `<p class="lab">Колір: <b>${v.c}</b></p><div class="sws" role="group" aria-label="Колір">${vs.map(x => `<a href="${vurl(p, x)}"${x.i === v.i ? ' aria-current="page"' : ''}${soldOut(p, x) ? ' class="na"' : ''} aria-label="${x.c}${soldOut(p, x) ? ' (немає в наявності)' : ''}" title="${x.c}${soldOut(p, x) ? ' - немає в наявності' : ''}" style="background:${C[x.c]}"></a>`).join('')}</div>` : '<p class="tag">Колір уточнюйте при замовленні.</p>'}
 <div${na ? ' hidden' : ''}><p class="lab">Скільки метрів</p>
 <div class="row"><div class="st"><button type="button" id="mn" aria-label="Менше">−</button><input id="mi" type="number" min="1" max="500" value="5" inputmode="numeric" aria-label="Метрів"><button type="button" id="pl" aria-label="Більше">+</button></div><div class="qk">${[1, 5, 10, 20].map(n => `<button type="button" class="chip" data-m="${n}" aria-pressed="false">${n} м</button>`).join('')}</div></div>
 <p class="tag" style="margin:8px 0 0">На один дверний блок потрібно близько 5 м.</p></div>
@@ -138,7 +138,7 @@ ${na ? `<p class="na-badge" style="margin:14px 0 4px">Немає в наявно
 <p id="ok" class="ok" style="margin:10px 0 0"></p>
 <ul class="pts" style="margin-top:16px"><li>Нова пошта по Україні або самовивіз у Києві</li><li>Оплата переказом на рахунок ФОП</li><li>Повернення й обмін за законом</li></ul></div></div>
 <section style="padding-top:8px"><h2>Опис</h2><p>${p.d}</p><div class="card"><table>${spec.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table></div></section>
-<section style="padding-top:8px"><h2>Доставка, оплата, повернення</h2><p>Доставка Новою поштою або самовивіз у Києві. Оплата переказом на рахунок ФОП. Повернення й обмін — за законом, див. <a href="/dostavka-i-oplata">«Доставка й оплата»</a> та <a href="/povernennya">«Повернення та обмін»</a>. Не впевнені в профілі? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> або зателефонуйте: <a href="tel:${S.tel}">${S.phone}</a>.</p></section>
+<section style="padding-top:8px"><h2>Доставка, оплата, повернення</h2><p>Доставка Новою поштою або самовивіз у Києві. Оплата переказом на рахунок ФОП. Повернення й обмін - за законом, див. <a href="/dostavka-i-oplata">«Доставка й оплата»</a> та <a href="/povernennya">«Повернення та обмін»</a>. Не впевнені в профілі? Надішліть фото коробки на <a href="mailto:${S.email}">${S.email}</a> або зателефонуйте: <a href="tel:${S.tel}">${S.phone}</a>.</p></section>
 <section style="padding-top:8px"><h2>Також дивіться</h2><div class="grid" data-list="related" data-name="Також дивіться">${rel.map(card).join('')}</div></section></div>`
   })); nPages++;
 }
@@ -154,7 +154,7 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <label id="dw">Місто та відділення Нової пошти<input name="delivery" autocomplete="address-level2" placeholder="Київ, відділення №1"></label>
 <label>Коментар<textarea name="comment" rows="3" placeholder="Розмір паза, питання"></textarea></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<p class="tag" style="margin:0">Оплата — переказом на рахунок ФОП після підтвердження замовлення; реквізити та номер замовлення з’являться на наступній сторінці. Доставка Новою поштою — за тарифами перевізника, сплачується при отриманні.</p>
+<p class="tag" style="margin:0">Оплата - переказом на рахунок ФОП після підтвердження замовлення; реквізити та номер замовлення з’являться на наступній сторінці. Доставка Новою поштою - за тарифами перевізника, сплачується при отриманні.</p>
 <label class="chk"><input type="checkbox" name="consent"><span>Погоджуюсь з <a href="/oferta" target="_blank">публічною офертою</a> та <a href="/konfidentsiinist" target="_blank">політикою конфіденційності</a></span></label>
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button></form></div></section></div>` }));
 
