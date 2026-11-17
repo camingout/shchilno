@@ -24,6 +24,8 @@ const logo = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="tru
 const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#fff"/><g transform="translate(10 10) scale(.8)"><clipPath id="c"><rect width="80" height="100"/></clipPath><path d="M8 96V6H92V96H80V18H20V96Z" fill="#233d7a"/><rect x="24" y="22" width="52" height="74" fill="#47c7f6"/><circle cx="80" cy="58" r="13" fill="#ffffff" clip-path="url(#c)"/><circle cx="80" cy="58" r="8.5" fill="#233d7a"/><circle cx="35" cy="60" r="3.4" fill="#233d7a"/></g></svg>';
 const price = (p, c) => p.price + ((p.x && p.x[c]) || 0);
 const variants = p => (p.colors.length ? p.colors : ['']).map((c, i) => ({ c, cs: c ? CS[c] : '', i }));
+// Матеріал: p.material (за замовчуванням ПВХ) та p.materialByColor (напр. {"Прозорий": "Силікон"}) — по кольору
+const matOf = (p, c) => (p.materialByColor && p.materialByColor[c]) || p.material || 'ПВХ';
 const vid = (p, v) => v.cs ? `${p.slug}-${v.cs}` : p.slug;
 const vurl = (p, v) => v.i === 0 ? `/product/${p.slug}` : `/product/${vid(p, v)}`; // перший колір = сторінка товару
 // Наявність: data/stock.json → "out": ["ud-004" (весь тип), "ud-004-prozoryi" (один колір)]
@@ -50,7 +52,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
 <link rel="canonical" href="${SITE}${url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}"><meta property="og:locale" content="uk_UA">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Rubik:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&family=Rubik:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 </head><body>
@@ -77,16 +79,19 @@ const faq = [
   ['Чи підійде ущільнювач для дверей без притвору?', 'Так, ущільнювачі застосовують і для полотен з притвором (фаскою), і без нього. Головне - правильно підібрати профіль і розташування паза.'],
   ['Який ущільнювач обрати для алюмінієвого короба?', 'Профіль УД-010 із шириною полиці 8,5 мм, сірого кольору.'],
   ['Як оплатити замовлення?', 'Переказом на рахунок ФОП після підтвердження замовлення. Реквізити з’являються на сторінці підтвердження та на сторінці «Доставка й оплата».']];
-const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C);
+const MATS = [...new Set(P.flatMap(p => variants(p).map(v => matOf(p, v.c))))];
+const MATS_TXT = MATS.map(m => m === 'ПВХ' ? m : low(m)).join(' та ');
+for (const p of P) { const m = (p.material || 'ПВХ').toLowerCase(); for (const [n, re] of [['ПВХ', /пвх/i], ['силікон', /силікон/i]]) if (n.toLowerCase() !== m && !(p.materialByColor && Object.values(p.materialByColor).some(x => x.toLowerCase() === n)) && re.test(p.d)) console.warn(`УВАГА: ${p.code}: material = «${p.material || 'ПВХ'}», але в описі (d) згадано «${n}» - виправте текст опису`); }
+const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C).filter(c => P.some(p => p.colors.includes(c))); // лише кольори, що є в каталозі
 const hbtn = (v, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
 w('index.html', page({
   title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
-  desc: `Врізні ущільнювачі для міжкімнатних дверей з ПВХ: ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
+  desc: `Врізні ущільнювачі для міжкімнатних дверей (матеріал: ${MATS_TXT}): ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
   ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   body: `<section class="hero"><div class="w"><div class="hero-card">
 <div class="hero-copy"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
-<p>Врізні ПВХ-профілі для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
+<p>Врізні ущільнювачі (${MATS_TXT}) для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
 <ul class="pts"><li>Від 1 метра, одним шматком</li><li>${P.length} профілів і ${ALLC.length} кольорів під паз 3–4 мм</li><li>Підберемо за фото дверної коробки</li></ul>
 <div class="row"><a class="btn cy" href="#catalog">Обрати профіль</a><a class="btn ghost" href="#calc">Скільки метрів?</a></div></div>
 <div class="hero-demo"><div class="demo-art" id="hd" style="--c:${C[HV[0].c]}">${svg(HERO.shape)}</div>
@@ -115,13 +120,12 @@ for (const p of P) for (const v of variants(p)) {
   const url = vurl(p, v), pr = price(p, v.c), vs = variants(p), im = imgsFor(p, v.cs), imgs = im.col.concat(im.gen), lc = v.c ? low(v.c) : '';
   const rel = P.filter(x => x.id !== p.id).slice(0, 3), alt = `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}, ${p.type}`;
   const na = soldOut(p, v);
-  // const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', 'ПВХ'], ['Кріплення', 'ніжкою в паз 3–4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
-  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', p.material || 'ПВХ (прозорий - Силікон)'], ['Кріплення', p.mount || 'Ніжкою в паз 4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
+  const spec = [['Модель', p.code], ['Тип профілю', p.type], v.c && ['Колір', v.c], p.shelf && ['Ширина полиці', p.shelf], ['Матеріал', matOf(p, v.c)], ['Кріплення', p.mount || 'Ніжкою в паз 4 мм'], ['Мінімальне замовлення', '1 м']].filter(Boolean);
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
     desc: `${p.d}${v.c ? ' Колір: ' + lc + '.' : ''} Ціна ${pr} грн за 1 м, від 1 м, Нова пошта або самовивіз.`.slice(0, 300),
-    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: 'ПВХ', image: imgs.length ? imgs.map(u => SITE + u) : undefined,
+    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
@@ -167,7 +171,7 @@ const urls = ['/', ...P.flatMap(p => variants(p).map(v => vurl(p, v))), ...SP.fi
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /thanks\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 w('favicon.svg', mark); w('logo.svg', mark);
-const feed = require('./feed.js')({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand: BRAND, out, soldOut });
+const feed = require('./feed.js')({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand: BRAND, out, soldOut, matOf });
 // Вбудовуємо мінімальні дані товарів у api/order.js (функція не залежить від зовнішніх файлів)
 const apiFile = path.join(__dirname, '..', 'api', 'order.js');
 const slim = P.map(({ id, code, price, colors, x }) => ({ id, code, price, colors, ...(x ? { x } : {}) }));
