@@ -55,6 +55,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&family=Rubik:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
+<meta name="facebook-domain-verification" content="uxaprrpz8i5zhtlvco1vy0ppsgjtzf" />
 </head><body>
 <header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} - на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/dostavka-i-oplata">Доставка й оплата</a><a href="/kontakty">Контакти</a></nav>
