@@ -2,6 +2,8 @@
 var K="shchilno_cart",d=document,$=function(i){return d.getElementById(i)},q=function(s){return[].slice.call(d.querySelectorAll(s))};
 var BR=d.documentElement.dataset.brand||"",CUR="UAH",CAT="Ущільнювачі для дверей";
 function ev(n,p){try{if(window.gtag)gtag("event",n,p)}catch(e){}}
+function fb(n,p,id){try{if(window.fbq)fbq("track",n,p,id?{eventID:id}:undefined)}catch(e){}}
+function fbi(a){return{content_type:"product",content_ids:a.map(function(i){return i.item_id}),contents:a.map(function(i){return{id:i.item_id,quantity:i.quantity,item_price:i.price}}),currency:CUR,num_items:a.length}}
 function it(o){return{item_id:o.v||o.id,item_name:o.n,item_brand:BR,item_category:CAT,item_variant:o.c||undefined,price:o.u,quantity:o.m||1}}
 function val(a){return a.reduce(function(s,i){return s+i.price*i.quantity},0)}
 function ld(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}}
@@ -13,7 +15,7 @@ bd();
 var cb=$("cbn");
 if(cb){var st;try{st=localStorage.getItem("shchilno_consent")}catch(e){}
  if(!st)cb.hidden=false;
- var setc=function(v){try{localStorage.setItem("shchilno_consent",v)}catch(e){}cb.hidden=true;if(window.gtag){var s=v==="yes"?"granted":"denied";gtag("consent","update",{analytics_storage:s,ad_storage:s,ad_user_data:s,ad_personalization:s})}};
+ var setc=function(v){try{localStorage.setItem("shchilno_consent",v)}catch(e){}cb.hidden=true;if(window.fbq)fbq("consent",v==="yes"?"grant":"revoke");if(window.gtag){var s=v==="yes"?"granted":"denied";gtag("consent","update",{analytics_storage:s,ad_storage:s,ad_user_data:s,ad_personalization:s})}};
  $("cby").onclick=function(){setc("yes")};$("cbo").onclick=function(){setc("no")};
  var cs=$("cbs");if(cs)cs.onclick=function(e){e.preventDefault();try{localStorage.removeItem("shchilno_consent")}catch(x){}cb.hidden=false}}
 // Галерея
@@ -29,10 +31,10 @@ if(pd){var u=+pd.dataset.price,col=pd.dataset.c||"",mi=$("mi"),base={id:pd.datas
  var mv=function(){return Math.max(1,Math.min(500,+mi.value||1))};
  var up=function(){$("sum").textContent=uah(u*mv());q(".qk .chip").forEach(function(c){c.setAttribute("aria-pressed",+c.dataset.m===mv())})};
  $("mn").onclick=function(){mi.value=Math.max(1,mv()-1);up()};$("pl").onclick=function(){mi.value=mv()+1;up()};mi.oninput=up;q(".qk .chip").forEach(function(c){c.onclick=function(){mi.value=c.dataset.m;up()}});
- ev("view_item",{currency:CUR,value:u,items:[it(Object.assign({m:1},base))]});
+ var vi=[it(Object.assign({m:1},base))];ev("view_item",{currency:CUR,value:u,items:vi});fb("ViewContent",Object.assign(fbi(vi),{value:u,content_name:base.n}));
  $("add").onclick=function(){if(pd.dataset.na)return;var c=ld(),m=mv(),f=c.filter(function(i){return i.id===base.id&&i.c===col})[0];
   if(f){f.m=Math.min(500,f.m+m);f.v=base.v}else c.push(Object.assign({m:m},base));sv(c);
-  ev("add_to_cart",{currency:CUR,value:u*m,items:[it(Object.assign({},base,{m:m}))]});
+  var ai=[it(Object.assign({},base,{m:m}))];ev("add_to_cart",{currency:CUR,value:u*m,items:ai});fb("AddToCart",Object.assign(fbi(ai),{value:u*m}));
   $("ok").innerHTML='Додано ✓ <a href="/cart">Перейти до кошика</a>';var ab=$("add");ab.textContent="Додано ✓";setTimeout(function(){ab.textContent="До кошика"},1800)};
  up()}
 // Головна: демо-профіль у героєві
@@ -56,7 +58,7 @@ if(cp){var first=true;var draw=function(){var c=ld(),t=0;
  cp.onclick=function(e){var b=e.target.closest("button[data-a]");if(!b)return;var c=ld(),k=+b.dataset.k;
   if(b.dataset.a==="x"){ev("remove_from_cart",{currency:CUR,value:c[k].u*c[k].m,items:[it(c[k])]});c.splice(k,1)}else c[k].m=Math.max(1,Math.min(500,c[k].m+(b.dataset.a==="+"?1:-1)));sv(c);draw()};
  var f=$("ord"),tgl=function(){$("dw").hidden=f.elements.method.value==="pickup"};f.elements.method.onchange=tgl;tgl();
- var began=false;f.addEventListener("focusin",function(){if(began)return;began=true;var its=ld().map(it);ev("begin_checkout",{currency:CUR,value:val(its),items:its})});
+ var began=false;f.addEventListener("focusin",function(){if(began)return;began=true;var its=ld().map(it);ev("begin_checkout",{currency:CUR,value:val(its),items:its});fb("InitiateCheckout",Object.assign(fbi(its),{value:val(its)}))});
  f.onsubmit=function(e){e.preventDefault();var c=ld(),btn=f.querySelector("button[type=submit]"),er=$("er");er.textContent="";
   if(!c.length)return;if(!f.elements.consent.checked){er.textContent="Підтвердіть згоду з умовами оферти";return}
   btn.disabled=true;var E=f.elements;
@@ -64,7 +66,7 @@ if(cp){var first=true;var draw=function(){var c=ld(),t=0;
   .then(function(r){var st=r.status;return r.json().then(function(j){j.st=st;return j},function(){return{ok:false,st:st}})}).then(function(j){
    if(j.ok){var its=c.map(it),v=val(its);
     ev("add_shipping_info",{currency:CUR,value:v,shipping_tier:E.method.value==="pickup"?"Самовивіз":"Нова пошта",items:its});
-    ev("add_payment_info",{currency:CUR,value:v,payment_type:"bank_transfer",items:its});
+    ev("add_payment_info",{currency:CUR,value:v,payment_type:"bank_transfer",items:its});fb("AddPaymentInfo",Object.assign(fbi(its),{value:v}));
     try{sessionStorage.setItem("shchilno_last",JSON.stringify({o:j.order,t:j.total,items:c}))}catch(x){}
     sv([]);location.href="/thanks?o="+encodeURIComponent(j.order||"")+"&t="+encodeURIComponent(j.total||"")}
    else{console.error("order failed",j);er.textContent=j.error||(j.st===404?"Сервер замовлень недоступний (/api/order). Зателефонуйте нам.":"Помилка "+(j.st||"")+", зателефонуйте нам");btn.disabled=false}})
@@ -75,5 +77,5 @@ if($("tn")){var p=new URLSearchParams(location.search),o=(p.get("o")||"").replac
  $("tn").textContent=o||"—";$("ts").textContent=t?uah(t):"—";$("tp").textContent=o||"…";
  var last;try{last=JSON.parse(sessionStorage.getItem("shchilno_last"))}catch(e){}
  if(o&&last&&last.o===o&&last.items){var pk="shchilno_p_"+o,done;try{done=localStorage.getItem(pk)}catch(e){}
-  if(!done){var its2=last.items.map(it);ev("purchase",{transaction_id:o,currency:CUR,value:+last.t||val(its2),items:its2});try{localStorage.setItem(pk,"1")}catch(e){}}}}
+  if(!done){var its2=last.items.map(it);ev("purchase",{transaction_id:o,currency:CUR,value:+last.t||val(its2),items:its2});fb("Purchase",Object.assign(fbi(its2),{value:+last.t||val(its2)}),"order_"+o);try{localStorage.setItem(pk,"1")}catch(e){}}}}
 })();
