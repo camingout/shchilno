@@ -10,10 +10,14 @@ const hv = f => crypto.createHash('md5').update(fs.readFileSync(path.join(out, '
 const V = { css: hv('style.css'), js: hv('app.js') }; // ?v=… скидає кеш браузера після кожної зміни файлу
 const GA = /^G-[A-Z0-9]{4,}$/.test(process.env.GA_ID || '') ? process.env.GA_ID : '';
 if (process.env.GA_ID && !GA) console.warn('УВАГА: GA_ID має вигляд G-XXXXXXXXXX - значення проігноровано');
+const META = /^\d{8,20}$/.test(process.env.META_PIXEL_ID || '') ? process.env.META_PIXEL_ID : '';
+if (process.env.META_PIXEL_ID && !META) console.warn('УВАГА: META_PIXEL_ID має бути числом (ID піксела) - значення проігноровано');
+const FBTAG = META ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');try{if(localStorage.getItem('shchilno_consent')==='no')fbq('consent','revoke')}catch(e){}fbq('init','${META}');fbq('track','PageView');</script>` : '';
+const FBVER = process.env.META_DOMAIN_VERIFY ? `<meta name="facebook-domain-verification" content="${process.env.META_DOMAIN_VERIFY.trim().replace(/["<>]/g, '')}">` : '';
 const EEA = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
 const GATAG = GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(EEA)}});gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});try{var c=localStorage.getItem('shchilno_consent');if(c){var s=c==='yes'?'granted':'denied';gtag('consent','update',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s})}}catch(e){}gtag('js',new Date());gtag('config','${GA}');</script>` : '';
 const VER = [...new Set([process.env.GSC_VERIFY, process.env.GMC_VERIFY].flatMap(x => (x || '').split(',')).map(x => x.trim().replace(/["<>]/g, '')).filter(Boolean))].map(c => `<meta name="google-site-verification" content="${c}">`).join('');
-const BANNER = GA ? `<div id="cbn" class="cookie" role="dialog" aria-label="Cookie" hidden><p>Ми використовуємо cookie для статистики відвідувань. <a href="/konfidentsiinist">Докладніше</a></p><div class="row"><button class="btn" id="cby" type="button">Добре</button><button class="btn o" id="cbo" type="button">Відхилити</button></div></div>` : '';
+const BANNER = (GA || META) ? `<div id="cbn" class="cookie" role="dialog" aria-label="Cookie" hidden><p>Ми використовуємо cookie для ${META ? 'статистики та реклами' : 'статистики відвідувань'}. <a href="/konfidentsiinist">Докладніше</a></p><div class="row"><button class="btn" id="cby" type="button">Добре</button><button class="btn o" id="cbo" type="button">Відхилити</button></div></div>` : '';
 if (/\[.*\]/.test(L.fop)) { const m = 'у data/products.json → legal.fop лишився шаблон [ПІБ ФОП]: вкажіть ПІБ підприємця'; if (process.env.VERCEL) { console.error('ПОМИЛКА: ' + m); process.exit(1); } console.warn('УВАГА: ' + m); }
 const SH = { h: 'M14 38L30 14H80V62H30ZM27 38L35 22H72V54H35ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z', p: 'M18 14H80V62H18ZM26 22H72V54H26ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z', d: 'M18 14H58a24 24 0 0 1 0 48H18ZM26 22H58a16 16 0 0 1 0 32H26ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z', w: 'M26 14H72V62H26ZM34 22H64V54H34ZM26 14L8 22V27L26 23ZM72 14L90 22V27L72 23ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z' }; // перерізи профілів
 const svg = s => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${SH[s]}"/></svg>`;
@@ -48,21 +52,20 @@ function page({ title, desc, url, body, ld = [], img, noindex }) {
   return `<!DOCTYPE html>
 <html lang="uk" data-brand="${BRAND}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title><meta name="description" content="${desc}"><meta name="theme-color" content="#233d7a">
-${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${GATAG}
+${noindex ? '<meta name="robots" content="noindex">' : ''}${VER}${FBVER}${GATAG}${FBTAG}
 <link rel="canonical" href="${SITE}${url}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${SITE}${url}"><meta property="og:locale" content="uk_UA">${img ? `<meta property="og:image" content="${SITE}${img}">` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&family=Rubik:wght@400;500&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${V.css}">
 ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
-<meta name="facebook-domain-verification" content="uxaprrpz8i5zhtlvco1vy0ppsgjtzf" />
 </head><body>
 <header><div class="w bar"><a class="logo" href="/" aria-label="${S.name} - на головну">${logo}<span><b>${S.name}</b><small>дверні ущільнювачі</small></span></a>
 <nav class="m"><a href="/#catalog">Каталог</a><a href="/#calc">Калькулятор</a><a href="/dostavka-i-oplata">Доставка й оплата</a><a href="/kontakty">Контакти</a></nav>
 <a class="btn o cartbtn" href="/cart" aria-label="Кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg><span>Кошик</span><span id="cc"></span></a></div></header>
 <main>${body}</main>
 <footer><div class="w"><nav class="fl" aria-label="Інформація">${FL.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</nav>
-<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} - інтернет-магазин дверних ущільнювачів.${GA ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
+<p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} - інтернет-магазин дверних ущільнювачів.${GA || META ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
 ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
 
@@ -164,7 +167,7 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button></form></div></section></div>` }));
 
 // Службові сторінки
-const SP = require('./pages.js')({ S, L, SITE, GA: !!GA });
+const SP = require('./pages.js')({ S, L, SITE, GA: !!GA, META: !!META });
 for (const s of SP) w(`${s.slug}.html`, page({ title: s.title, desc: s.desc, url: '/' + s.slug, body: s.body, noindex: s.noindex }));
 
 // SEO, фавікон, фід
