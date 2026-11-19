@@ -6,6 +6,7 @@ ud-001-siryi                 УД-001, Сірий
 ud-001-korychnevyi           УД-001, Коричневий
 ud-001-temno-korychnevyi     УД-001, Темно-коричневий
 ud-001-prozoryi              УД-001, Прозорий
+ud-001-bezhevyi-508          УД-001, Бежевий 508
 ud-001-bezhevyi-511          УД-001, Бежевий 511
 ud-001-chornyi               УД-001, Чорний
 ud-001-svitlo-siryi-305      УД-001, Світло-сірий 305
