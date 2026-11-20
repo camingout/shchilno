@@ -28,11 +28,9 @@ const logo = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="tru
 const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#fff"/><g transform="translate(10 10) scale(.8)"><clipPath id="c"><rect width="80" height="100"/></clipPath><path d="M8 96V6H92V96H80V18H20V96Z" fill="#233d7a"/><rect x="24" y="22" width="52" height="74" fill="#47c7f6"/><circle cx="80" cy="58" r="13" fill="#ffffff" clip-path="url(#c)"/><circle cx="80" cy="58" r="8.5" fill="#233d7a"/><circle cx="35" cy="60" r="3.4" fill="#233d7a"/></g></svg>';
 const price = (p, c) => p.price + ((p.x && p.x[c]) || 0);
 const variants = p => (p.colors.length ? p.colors : ['']).map((c, i) => ({ c, cs: c ? CS[c] : '', i }));
-// Матеріал: p.material (за замовчуванням ПВХ) та p.materialByColor (напр. {"Прозорий": "Силікон"}) — по кольору
 const matOf = (p, c) => (p.materialByColor && p.materialByColor[c]) || p.material || 'ПВХ';
 const vid = (p, v) => v.cs ? `${p.slug}-${v.cs}` : p.slug;
-const vurl = (p, v) => v.i === 0 ? `/product/${p.slug}` : `/product/${vid(p, v)}`; // перший колір = сторінка товару
-// Наявність: data/stock.json → "out": ["ud-004" (весь тип), "ud-004-prozoryi" (один колір)]
+const vurl = (p, v) => v.i === 0 ? `/product/${p.slug}` : `/product/${vid(p, v)}`;
 let STOCK; try { STOCK = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stock.json'), 'utf8')); } catch (e) { console.error('ПОМИЛКА: data/stock.json - ' + (e.code === 'ENOENT' ? 'файл не знайдено' : 'синтаксична помилка (перевірте коми та лапки): ' + e.message)); process.exit(1); }
 const OUT = new Set((Array.isArray(STOCK.out) ? STOCK.out : []).map(x => String(x).trim()).filter(Boolean));
 const soldOut = (p, v) => OUT.has(p.slug) || OUT.has(vid(p, v));
@@ -41,7 +39,6 @@ const unknown = [...OUT].filter(x => !ALLIDS.has(x));
 if (unknown.length) { console.error('ПОМИЛКА: data/stock.json містить невідомі ідентифікатори: ' + unknown.join(', ') + '\nСписок дійсних - у data/stock-ids.txt'); process.exit(1); }
 fs.writeFileSync(path.join(root, 'data', 'stock-ids.txt'), '# Дозволені значення для data/stock.json → "out"\n# (скопіюйте ідентифікатор ліворуч; "ud-004" вимикає весь тип, "ud-004-prozoryi" лише колір)\n' + [...ALLIDS].map(([k, v]) => `${k.padEnd(28)} ${v}`).join('\n') + '\n');
 const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true });
-// Фото: public/assets/img/<slug>/<колір>.jpg (для кольору) та 1.jpg, 2.jpg … (загальні)
 const imgsFor = (p, cs) => { let f = []; try { f = fs.readdirSync(path.join(out, 'assets', 'img', p.slug)); } catch (e) {}
   const u = n => `/assets/img/${p.slug}/${n}`;
   return { col: cs ? f.filter(n => new RegExp(`^${cs}(-\\d+)?\\.(jpe?g|png|webp)$`, 'i').test(n)).sort(nat).map(u) : [], gen: f.filter(n => /^\d+\.(jpe?g|png|webp)$/i.test(n)).sort(nat).map(u) }; };
@@ -72,9 +69,8 @@ ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 const card = p => { const vs = variants(p), im = imgsFor(p, vs[0].cs), src = im.col[0] || im.gen[0], allOut = vs.every(v => soldOut(p, v)), h0 = vs[0].c ? C[vs[0].c] : '#b9c3c0';
   const map = {}; vs.forEach(v => { if (v.c) map[v.c] = vurl(p, v); });
   return `<a class="card p${allOut ? ' sold' : ''}" href="/product/${p.slug}" data-vid="${vid(p, vs[0])}" data-n="Ущільнювач ${p.code}" data-p="${p.price}" data-h0="${h0}" data-colors='${j(map)}'>${src ? `<div class="ph has"><img src="${src}" alt="Ущільнювач ${p.code}, ${p.type}" loading="lazy"></div>` : `<div class="ph" style="--c:${h0}">${svg(p.shape)}</div>`}
-<div><h3>${p.code}</h3><div class="tag">${p.type}</div></div><div class="dots">${p.colors.slice(0, 7).map(dot).join('')}${p.colors.length > 7 ? `<span class="tag">+${p.colors.length - 7}</span>` : ''}</div>
+<div><h3>${p.code}</h3><div class="tag">${p.type}</div></div><div class="dots">${p.colors.map(dot).join('')}</div>
 <div class="pr"><b>${p.price} ₴</b>${allOut ? '<span class="na-badge">Немає в наявності</span>' : '<span class="tag">за 1 м</span>'}</div></a>`; };
-
 
 // Головна
 const faq = [
@@ -86,7 +82,7 @@ const faq = [
 const MATS = [...new Set(P.flatMap(p => variants(p).map(v => matOf(p, v.c))))];
 const MATS_TXT = MATS.map(m => m === 'ПВХ' ? m : low(m)).join(' та ');
 for (const p of P) { const m = (p.material || 'ПВХ').toLowerCase(); for (const [n, re] of [['ПВХ', /пвх/i], ['силікон', /силікон/i]]) if (n.toLowerCase() !== m && !(p.materialByColor && Object.values(p.materialByColor).some(x => x.toLowerCase() === n)) && re.test(p.d)) console.warn(`УВАГА: ${p.code}: material = «${p.material || 'ПВХ'}», але в описі (d) згадано «${n}» - виправте текст опису`); }
-const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C).filter(c => P.some(p => p.colors.includes(c))); // лише кольори, що є в каталозі
+const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C).filter(c => P.some(p => p.colors.includes(c)));
 const hbtn = (v, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
 w('index.html', page({
   title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
@@ -101,13 +97,14 @@ w('index.html', page({
 <div class="hero-demo"><div class="demo-art" id="hd" style="--c:${C[HV[0].c]}">${svg(HERO.shape)}</div>
 <div class="demo-meta"><div><b id="hn">${HERO.code}, ${low(HV[0].c)}</b><span>${HERO.type}, від ${HERO.price} ₴ за 1 м</span></div><a class="btn cy" id="hl" href="${vurl(HERO, HV[0])}">Відкрити профіль</a></div>
 <div class="sws" id="hsw" role="group" aria-label="Колір профілю ${HERO.code}">${HV.map(hbtn).join('')}</div></div></div></div></section>
-<section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2>
+<section id="catalog"><div class="w"><div class="sec-head"><h2>Каталог ущільнювачів</h2><span class="fmeta" id="fcnt">${P.length} профілів</span></div>
 <div class="chips" id="fchips" role="group" aria-label="Фільтр за кольором"><button type="button" class="chip" aria-pressed="true" data-c="">Усі кольори</button>${ALLC.map(c => `<button type="button" class="chip" aria-pressed="false" data-c="${c}" data-h="${C[c]}">${dot(c)}${c}</button>`).join('')}</div>
 <div class="grid" id="cgrid" data-list="catalog" data-name="Каталог">${P.map(card).join('')}</div><p id="fnone" class="tag" hidden>Для цього кольору профілів немає.</p></div></section>
 <section id="calc"><div class="w"><h2>Як замовити</h2><div class="bento">
 <div class="card wide"><h3>Скільки метрів потрібно</h3><div class="calc"><label>Кількість дверей<input id="nd" type="number" min="1" value="1" inputmode="numeric"></label>
-<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}">${p.code} - ${p.type}</option>`).join('')}</select></label></div>
-<p id="cr" class="res" style="margin:10px 0 0"></p><p class="tag" style="margin:0">На один стандартний дверний блок потрібно близько 5 м.</p></div>
+<label>Профіль<select id="np">${P.map(p => `<option value="${p.id}" data-p="${p.price}" data-u="/product/${p.slug}">${p.code} - ${p.type}</option>`).join('')}</select></label></div>
+<div class="calc-out"><p id="cr" class="res"></p><a class="btn o" id="cl" href="/product/${P[0].slug}?m=5">Перейти до профілю →</a></div>
+<p class="tag" style="margin:0">На один стандартний дверний блок потрібно близько 5 м.</p></div>
 <div class="card t-navy"><h3>Від 1 метра</h3><p>Відрізаємо потрібну довжину й відправляємо одним шматком.</p></div>
 <div class="card"><h3>Нова пошта або самовивіз</h3><p>Доставка у відділення по Україні. Самовивіз: ${S.address}.</p></div>
 <div class="card"><h3>Оплата на рахунок ФОП</h3><p>Консультація після замовлення. Реквізити покажемо одразу після оформлення.</p></div>
@@ -176,7 +173,6 @@ w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://
 w('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /thanks\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 w('favicon.svg', mark); w('logo.svg', mark);
 const feed = require('./feed.js')({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand: BRAND, out, soldOut, matOf });
-// Вбудовуємо мінімальні дані товарів у api/order.js (функція не залежить від зовнішніх файлів)
 const apiFile = path.join(__dirname, '..', 'api', 'order.js');
 const slim = P.map(({ id, code, price, colors, x }) => ({ id, code, price, colors, ...(x ? { x } : {}) }));
 const outList = P.flatMap(p => OUT.has(p.slug) ? [[p.id, '*']] : variants(p).filter(v => OUT.has(vid(p, v))).map(v => [p.id, v.c]));
