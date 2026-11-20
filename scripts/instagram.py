@@ -159,6 +159,32 @@ def api(method, path, params):
     else: url += '?' + q
     try: return json.load(urllib.request.urlopen(urllib.request.Request(url, data=data, method=method), timeout=60))
     except urllib.error.HTTPError as e: raise RuntimeError(f'Instagram API {e.code}: {e.read().decode()[:400]}')
+HINT = """Що перевірити:
+ 1) GitHub → Settings → Secrets and variables → Actions → ВКЛАДКА «Repository secrets» (не Variables): IG_ACCESS_TOKEN та IG_USER_ID, назви точно такі.
+ 2) У значенні токена лише сам токен: без лапок, пробілів, переносу рядка і слова Bearer. Скопіюйте його повністю.
+ 3) Токен із кабінету Meta (Instagram → API з входом через Instagram → Generate token) починається з «IGAA». Не підходять App ID, App Secret чи код авторизації.
+ 4) Токен міг бути скинутий або протермінований: згенеруйте новий і замініть секрет.
+ 5) Акаунт має бути доданий у застосунок як Instagram Tester і запрошення прийняте (Instagram → Налаштування → Сайти та застосунки → Запрошення тестера)."""
+def creds():
+    uid = re.sub(r'\s+', '', os.environ.get('IG_USER_ID', '')).strip('\'"')
+    tok = os.environ.get('IG_ACCESS_TOKEN', '').strip().strip('\'"').strip()
+    tok = re.sub(r'\s+', '', re.sub(r'^(?i:bearer)\s*', '', tok)).strip('\'"')
+    if not tok: sys.exit('IG_ACCESS_TOKEN порожній: секрет не заданий або названий інакше.\n' + HINT)
+    if not uid.isdigit(): sys.exit('IG_USER_ID має бути числом (ID акаунта), а не імʼям @shchilno або порожнім значенням.\n' + HINT)
+    os.environ.setdefault('IG_API_HOST', 'graph.facebook.com' if tok.startswith('EAA') else 'graph.instagram.com')
+    if not os.environ['IG_API_HOST']: os.environ['IG_API_HOST'] = 'graph.instagram.com'
+    return uid, tok
+def check(uid, tok):
+    host = os.environ['IG_API_HOST']
+    kind = 'IGAA… (Instagram)' if tok.startswith('IGA') else 'EAA… (Facebook)' if tok.startswith('EAA') else 'невідомий (очікується IGAA… або EAA…)'
+    print(f"Перевірка токена: довжина {len(tok)}, формат {kind}, API {host}")
+    try:
+        r = api('GET', 'me', {'fields': 'user_id,username', 'access_token': tok}) if host == 'graph.instagram.com' else api('GET', uid, {'fields': 'username', 'access_token': tok})
+    except RuntimeError as e:
+        sys.exit(f"Токен не прийнято: {e}\n{HINT}")
+    real = str(r.get('user_id') or uid)  # у відповіді /me поле id - це інший (app-scoped) ідентифікатор
+    print(f"Акаунт: @{r.get('username', '?')} (ID {real})" + ('' if real == uid else f"; у IG_USER_ID було {uid} - використовую ID з токена"))
+    return real
 def ready(cid, token, tries=24):
     for _ in range(tries):
         st = api('GET', cid, {'fields': 'status_code', 'access_token': token}).get('status_code')
@@ -179,7 +205,7 @@ def _ok(u):
     except Exception: return False
 def publish():
     plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8'))
-    uid, token = os.environ['IG_USER_ID'], os.environ['IG_ACCESS_TOKEN']
+    uid, token = creds(); uid = check(uid, token)
     urls = [f"{SITE}/assets/ig/{f}" for f in plan['files']]; wait_urls(urls)
     kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', 'access_token': token})['id'] for u in urls]
     for k in kids: ready(k, token)
