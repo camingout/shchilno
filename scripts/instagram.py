@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Автопостинг товарів в Instagram (карусель: обкладинка + усі кольори).
+
+  python scripts/instagram.py dry [--slug ud-004]      лише показати: слайди в instagram-preview/ і підпис
+  python scripts/instagram.py prepare [--slug ud-004]  слайди в public/assets/ig/ + data/instagram-next.json (їх треба задеплоїти)
+  python scripts/instagram.py publish                  дочекатись URL слайдів і опублікувати (потрібні IG_USER_ID, IG_ACCESS_TOKEN)
+"""
+import json, os, re, sys, time, math, shutil, datetime, urllib.request, urllib.parse, urllib.error
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+D = json.load(open(ROOT / 'data' / 'products.json', encoding='utf-8'))
+S, P, C, CS = D['site'], D['products'], D['colors'], D['colorSlugs']
+SITE = (os.environ.get('SITE_URL') or f"https://{S['domain']}").rstrip('/')
+NAVY, CYAN, INK, MUT, BG = '#1b2f66', '#47c7f6', '#0f1b3d', '#556080', '#f3f5fa'
+SH = {  # перерізи профілів (ті самі контури, що й на сайті)
+ 'h': 'M14 38L30 14H80V62H30ZM27 38L35 22H72V54H35ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z',
+ 'p': 'M18 14H80V62H18ZM26 22H72V54H26ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z',
+ 'd': 'M18 14H58a24 24 0 0 1 0 48H18ZM26 22H58a16 16 0 0 1 0 32H26ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z',
+ 'w': 'M26 14H72V62H26ZM34 22H64V54H34ZM26 14L8 22V27L26 23ZM72 14L90 22V27L72 23ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z'}
+FB = ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf']
+FR = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf']
+HASHTAGS = '#ущільнювач #ущільнювачдлядверей #міжкімнатнідвері #двері #фурнітурадлядверей #ремонт #київ #щільно'
+
+# ---------- дані ----------
+def stock_out():
+    try: return set(json.load(open(ROOT / 'data' / 'stock.json', encoding='utf-8')).get('out', []))
+    except FileNotFoundError: return set()
+def variants(p): return [(c, CS.get(c, '')) for c in (p['colors'] or [''])]
+def vid(p, cs): return f"{p['slug']}-{cs}" if cs else p['slug']
+def price(p, c): return p['price'] + (p.get('x') or {}).get(c, 0)
+def material(p, c): return (p.get('materialByColor') or {}).get(c) or p.get('material') or 'ПВХ'
+def sold(p, cs, out): return p['slug'] in out or vid(p, cs) in out
+def alive(p, out): return [(c, cs) for c, cs in variants(p) if not sold(p, cs, out)]
+def ncol(n): return f"{n} " + ('колір' if n % 10 == 1 and n != 11 else 'кольори' if n % 10 in (2, 3, 4) and n // 10 != 1 else 'кольорів')
+
+# ---------- графіка ----------
+def font(size, bold=True):
+    for f in (FB if bold else FR):
+        if os.path.exists(f): return ImageFont.truetype(f, size)
+    sys.exit('Не знайдено шрифт з кирилицею (встановіть fonts-dejavu-core)')
+def subpaths(d):
+    toks, i, subs, cur, x, y = re.findall(r'[MLHVZa]|-?\d+(?:\.\d+)?', d), 0, [], None, 0, 0
+    def num():
+        nonlocal i; v = float(toks[i]); i += 1; return v
+    while i < len(toks):
+        c = toks[i]; i += 1
+        if c == 'M': x, y = num(), num(); cur = [(x, y)]; subs.append(cur)
+        elif c == 'L': x, y = num(), num(); cur.append((x, y))
+        elif c == 'H': x = num(); cur.append((x, y))
+        elif c == 'V': y = num(); cur.append((x, y))
+        elif c == 'a':
+            rx, ry, rot, la, sw, dx, dy = [num() for _ in range(7)]; ex, ey = x + dx, y + dy
+            cx, cy, r = (x + ex) / 2, (y + ey) / 2, math.hypot(dx, dy) / 2
+            assert abs(r - rx) < 1e-6, 'підтримано лише півколо'
+            a0, sg = math.atan2(y - cy, x - cx), (1 if sw else -1)
+            for k in range(1, 25): a = a0 + sg * math.pi * k / 24; cur.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+            x, y = ex, ey
+    return subs
+def inside(pt, poly):
+    x, y, c = pt[0], pt[1], False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+    return c
+def draw_profile(dr, shape, fill, bg, ox, oy, s, outline, lw):
+    subs = subpaths(SH[shape]); holes = [q for q in subs if any(o is not q and inside(q[0], o) for o in subs)]
+    for q in subs:
+        if q not in holes: dr.polygon([(ox + a * s, oy + b * s) for a, b in q], fill=fill, outline=outline, width=lw)
+    for q in holes: dr.polygon([(ox + a * s, oy + b * s) for a, b in q], fill=bg, outline=outline, width=lw)
+def wrap(dr, text, f, maxw):
+    lines, cur = [], ''
+    for w in text.split():
+        t = (cur + ' ' + w).strip()
+        if dr.textlength(t, font=f) <= maxw or not cur: cur = t
+        else: lines.append(cur); cur = w
+    return lines + ([cur] if cur else [])
+def slide(kind, p, c=None):
+    K, N = 2, 1080; cover = kind == 'cover'
+    im = Image.new('RGB', (N * K, N * K), NAVY if cover else BG); dr = ImageDraw.Draw(im)
+    def T(x, y, t, size, fill, bold=True, anchor='la'): dr.text((x * K, y * K), t, font=font(size * K, bold), fill=fill, anchor=anchor)
+    mid = N // 2
+    if cover:
+        T(72, 60, 'ЩІЛЬНО', 52, '#ffffff'); T(72, 118, 'дверні ущільнювачі', 30, '#c6d2f0', False)
+        sc = 4.6; draw_profile(dr, p['shape'], CYAN, NAVY, (mid - 50 * sc) * K, 190 * K, sc * K, '#ffffff', 3 * K)
+        T(mid, 690, p['code'], 124, '#ffffff', anchor='ma')
+        y = 835
+        for ln in wrap(dr, p['type'], font(40 * K, False), 900 * K)[:2]: T(mid, y, ln, 40, '#c6d2f0', False, 'ma'); y += 52
+        n = len(alive(p, stock_out())); T(mid, 985, f"{ncol(n)}, від {p['price']} ₴ за 1 м", 46, CYAN, anchor='ma')
+    else:
+        T(72, 56, p['code'], 56, INK); T(1008, 62, 'ЩІЛЬНО', 40, '#233d7a', anchor='ra')
+        y = 128
+        for ln in wrap(dr, p['type'], font(34 * K, False), 900 * K)[:2]: T(72, y, ln, 34, MUT, False); y += 44
+        T(mid, 222, 'переріз профілю', 28, MUT, False, 'ma')
+        sc = 4.8; draw_profile(dr, p['shape'], C[c], BG, (mid - 50 * sc) * K, 250 * K, sc * K, '#7b86a6', 3 * K)
+        T(mid, 770, c, 84, INK, anchor='ma'); T(mid, 880, f"{price(p, c)} ₴ за 1 м", 62, '#233d7a', anchor='ma')
+        T(mid, 968, f"Матеріал: {material(p, c)}. Від 1 метра, Нова пошта або самовивіз", 32, MUT, False, 'ma')
+        T(mid, 1022, S['domain'], 38, '#233d7a', anchor='ma')
+    return im.resize((N, N), Image.LANCZOS)
+def photo(path):
+    """Фото вписується в квадрат цілком (без обрізання); порожні смуги - продовження країв самого фото."""
+    src = Image.open(path).convert('RGB'); w, h = src.size; k = 1080 / max(w, h)
+    im = src.resize((round(w * k), round(h * k)), Image.LANCZOS); x0, y0 = (1080 - im.width) // 2, (1080 - im.height) // 2
+    cv = Image.new('RGB', (1080, 1080), (255, 255, 255))
+    if y0 > 0:
+        cv.paste(im.crop((0, 0, im.width, 3)).resize((im.width, y0)), (x0, 0)); cv.paste(im.crop((0, im.height - 3, im.width, im.height)).resize((im.width, 1080 - y0 - im.height)), (x0, y0 + im.height))
+    if x0 > 0:
+        cv.paste(im.crop((0, 0, 3, im.height)).resize((x0, im.height)), (0, y0)); cv.paste(im.crop((im.width - 3, 0, im.width, im.height)).resize((1080 - x0 - im.width, im.height)), (x0 + im.width, y0))
+    cv.paste(im, (x0, y0)); return cv
+
+# ---------- план ----------
+def load_state():
+    try: return json.load(open(ROOT / 'data' / 'instagram-state.json', encoding='utf-8'))
+    except FileNotFoundError: return {'posted': []}
+def pick(state, out, slug=None):
+    cand = [p for p in P if alive(p, out)]
+    if slug:
+        for p in cand:
+            if p['slug'] == slug: return p
+        sys.exit(f'Товар {slug} не знайдено або його немає в наявності')
+    last = {x['slug']: x['at'] for x in state['posted']}
+    return min(cand, key=lambda p: (last.get(p['slug'], ''), P.index(p)))
+def caption(p, out):
+    vs = alive(p, out); cols = [c for c, _ in vs if c]
+    L = [f"Ущільнювач {p['code']} для міжкімнатних дверей - {p['type'].lower() if not p['type'].startswith(('Д', 'З', 'Р', 'М', 'Н', 'П')) else p['type']}."]
+    if cols: L.append(f"Кольори: {', '.join(c.lower() for c in cols)}.")
+    mats = sorted({material(p, c) for c, _ in vs}); L.append(f"Матеріал: {' / '.join(mats)}.")
+    extra = [f"{c.lower()} +{(p.get('x') or {})[c]} ₴" for c in cols if (p.get('x') or {}).get(c)]
+    L.append(f"Ціна: від {p['price']} ₴ за 1 м" + (f" ({', '.join(extra)})" if extra else '') + ". Продаємо від 1 метра одним шматком.")
+    L.append('Доставка Новою поштою по Україні, самовивіз у Києві.')
+    L.append(f"Замовити: посилання в шапці профілю або {SITE.split('://')[1]}/product/{p['slug']}")
+    return '\n'.join(L) + '\n\n' + HASHTAGS
+def build(p, out, outdir):
+    outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
+    imgdir = ROOT / 'public' / 'assets' / 'img' / p['slug']; ai = False; slides = [slide('cover', p)]
+    gen = sorted(imgdir.glob('[0-9]*.*'), key=lambda f: int(re.match(r'\d+', f.name).group())) if imgdir.exists() else []
+    colorslides = []
+    for c, cs in alive(p, out):
+        if not c: continue
+        own = next(iter(sorted(imgdir.glob(f'{cs}.*'))), None) if imgdir.exists() else None
+        if own: ai |= b'trainedAlgorithmicMedia' in own.read_bytes(); colorslides.append(photo(own))
+        else: colorslides.append(slide('color', p, c))
+    photos = []
+    for f in gen[:2]: ai |= b'trainedAlgorithmicMedia' in f.read_bytes(); photos.append(photo(f))
+    room = 10 - 1 - len(colorslides)
+    if room < 0: print(f'УВАГА: {p["code"]}: кольорів забагато для каруселі (макс. 9), зайві відкинуто'); colorslides = colorslides[:9]; room = 0
+    slides += photos[:room] + colorslides
+    names = []
+    for i, im in enumerate(slides, 1):
+        n = f"{p['slug']}-{i}.jpg"; im.save(outdir / n, 'JPEG', quality=90, optimize=True); names.append(n)
+    return {'slug': p['slug'], 'code': p['code'], 'caption': caption(p, out), 'ai': ai, 'files': names, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+
+# ---------- публікація ----------
+def api(method, path, params):
+    host, ver = os.environ.get('IG_API_HOST', 'graph.instagram.com'), os.environ.get('IG_API_VERSION', 'v26.0')
+    url, data = f'https://{host}/{ver}/{path}', None
+    q = urllib.parse.urlencode(params)
+    if method == 'POST': data = q.encode()
+    else: url += '?' + q
+    try: return json.load(urllib.request.urlopen(urllib.request.Request(url, data=data, method=method), timeout=60))
+    except urllib.error.HTTPError as e: raise RuntimeError(f'Instagram API {e.code}: {e.read().decode()[:400]}')
+def ready(cid, token, tries=24):
+    for _ in range(tries):
+        st = api('GET', cid, {'fields': 'status_code', 'access_token': token}).get('status_code')
+        if st == 'FINISHED': return
+        if st in ('ERROR', 'EXPIRED'): raise RuntimeError(f'Контейнер {cid}: {st}')
+        time.sleep(5)
+    raise RuntimeError(f'Контейнер {cid} не став готовим вчасно')
+def wait_urls(urls, timeout=600):
+    end = time.time() + timeout; todo = list(urls)
+    while todo and time.time() < end:
+        todo = [u for u in todo if not _ok(u)]
+        if todo: time.sleep(15)
+    if todo: raise RuntimeError('Слайди недоступні за адресами (чи завершився деплой?): ' + ', '.join(todo[:2]))
+def _ok(u):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(u, method='GET'), timeout=30)
+        return r.status == 200 and 'image' in (r.headers.get('Content-Type') or '')
+    except Exception: return False
+def publish():
+    plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8'))
+    uid, token = os.environ['IG_USER_ID'], os.environ['IG_ACCESS_TOKEN']
+    urls = [f"{SITE}/assets/ig/{f}" for f in plan['files']]; wait_urls(urls)
+    kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', 'access_token': token})['id'] for u in urls]
+    for k in kids: ready(k, token)
+    prm = {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': plan['caption'], 'access_token': token}
+    if plan['ai']: prm['is_ai_generated'] = 'true'
+    parent = api('POST', f'{uid}/media', prm)['id']; ready(parent, token)
+    mid = api('POST', f'{uid}/media_publish', {'creation_id': parent, 'access_token': token})['id']
+    st = load_state(); st['posted'].append({'slug': plan['slug'], 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'id': mid})
+    json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"Опубліковано {plan['code']} ({len(kids)} слайдів), media id {mid}")
+
+def main(argv):
+    cmd = argv[0] if argv else 'dry'; slug = argv[argv.index('--slug') + 1] if '--slug' in argv else None
+    if cmd == 'publish': return publish()
+    out = stock_out(); p = pick(load_state(), out, slug)
+    if cmd == 'dry':
+        d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
+        plan = build(p, out, d); print(f"Товар: {plan['code']} | слайдів: {len(plan['files'])} | мітка ШІ: {plan['ai']}\nПеревірте файли в {d}\n\n{plan['caption']}")
+    elif cmd == 'prepare':
+        d = ROOT / 'public' / 'assets' / 'ig'; shutil.rmtree(d, ignore_errors=True)
+        plan = build(p, out, d); json.dump(plan, open(ROOT / 'data' / 'instagram-next.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(f"Підготовлено {plan['code']}: {len(plan['files'])} слайдів у public/assets/ig/")
+    else: sys.exit(__doc__)
+if __name__ == '__main__': main(sys.argv[1:])
