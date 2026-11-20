@@ -1,0 +1,71 @@
+name: Instagram carousel
+
+on:
+  schedule:
+    - cron: "0 7 */2 * *"        # кожні 2 дні о 07:00 UTC (приблизно 09:00-10:00 за Києвом); змініть за потреби
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Конкретний товар (напр. ud-004). Порожньо = наступний за ротацією"
+        required: false
+      dry:
+        description: "Лише перевірка: слайди й підпис без публікації"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: instagram
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      SLUG: ${{ inputs.slug && format('--slug {0}', inputs.slug) || '' }}
+      LIVE: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Залежності
+        run: |
+          sudo apt-get update -y && sudo apt-get install -y fonts-dejavu-core
+          pip install pillow
+
+      # --- перевірка без публікації ---
+      - name: Dry run
+        if: env.LIVE != 'true'
+        run: python scripts/instagram.py dry $SLUG
+      - uses: actions/upload-artifact@v4
+        if: env.LIVE != 'true'
+        with:
+          name: instagram-preview
+          path: instagram-preview/
+
+      # --- публікація ---
+      - name: Підготувати слайди
+        if: env.LIVE == 'true'
+        run: python scripts/instagram.py prepare $SLUG
+      - name: Закомітити слайди (запускає деплой на Vercel)
+        if: env.LIVE == 'true'
+        run: |
+          git config user.name "instagram-bot"
+          git config user.email "instagram-bot@users.noreply.github.com"
+          git add -A public/assets/ig data/instagram-next.json
+          git commit -m "Instagram: слайди для публікації" || echo "без змін"
+          git push
+      - name: Опублікувати (чекає, поки слайди стануть доступні на сайті)
+        if: env.LIVE == 'true'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python scripts/instagram.py publish
+      - name: Зберегти історію публікацій
+        if: env.LIVE == 'true'
+        run: |
+          git add data/instagram-state.json
+          git commit -m "Instagram: історія публікацій" || echo "без змін"
+          git push

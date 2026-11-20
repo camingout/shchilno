@@ -98,3 +98,40 @@ git push -u origin main
 **Захист від помилок:** якщо в файлі синтаксична помилка або невідомий ідентифікатор, збірка свідомо падає з поясненням, а на сайті лишається попередня робоча версія. Повідомлення про помилку видно у Vercel → Deployments.
 
 Merchant Center підтягує фід за розкладом: частоту оновлення та кнопку «Fetch now» дивіться в налаштуваннях джерела даних.
+
+## Meta Pixel (Facebook / Instagram)
+Вмикається змінними у Vercel (Settings → Environment Variables), потім **Redeploy**:
+- `META_PIXEL_ID` — числовий ID піксела (Events Manager → Data sources → ваш піксел → Settings). Додає базовий код піксела, події й банер cookie.
+- `META_DOMAIN_VERIFY` — лише значення `content` мета-тега `facebook-domain-verification` (Business Settings → Brand Safety → Domains). Потрібне для підтвердження домену.
+- Без `META_PIXEL_ID` на сайті немає жодного коду Meta. Банер cookie й політика конфіденційності адаптуються, коли ввімкнено GA4 і/або Meta Pixel.
+
+| Подія Meta | Коли |
+|---|---|
+| `PageView` | кожна сторінка |
+| `ViewContent` | сторінка товару (колір) |
+| `AddToCart` | додавання в кошик |
+| `InitiateCheckout` | початок заповнення форми замовлення |
+| `AddPaymentInfo` | замовлення відправлене |
+| `Purchase` | сторінка `/thanks` (один раз на замовлення, `eventID` = `order_<номер>`) |
+
+`content_ids` збігаються з `id` у фіді (`merchant-feed.xml`), `currency` = UAH, `value` = сума в гривнях, `contents[].quantity` = метри. Якщо згодом підключите каталог Meta з цього ж фіду, ідентифікатори збігатимуться.
+Перевірка: Events Manager → Test Events (введіть адресу сайту) або розширення Meta Pixel Helper. Згода: «Відхилити» у банері виконує `fbq('consent','revoke')`, «Добре» — `grant`.
+
+## Автопостинг в Instagram (каруселі)
+Скрипт `scripts/instagram.py` + розклад GitHub Actions (`.github/workflows/instagram.yml`): раз на 2 дні публікує карусель одного товару: обкладинка + слайд на кожен колір (за наявністю з `data/stock.json`).
+
+**Слайди:** обкладинка і слайди кольорів малюються автоматично (переріз профілю в кольорі, назва кольору, ціна, матеріал). Якщо є фото, вони мають пріоритет: `public/assets/img/<slug>/<колір>.jpg` замінює слайд цього кольору, а `1.jpg`, `2.jpg` (перші два) додаються після обкладинки. Максимум 10 слайдів. Фото з міткою ШІ (C2PA) автоматично позначаються `is_ai_generated`.
+**Ротація:** береться товар, який не публікували найдовше (спершу ті, що ще не публікувались). Історія в `data/instagram-state.json`.
+
+### Налаштування (один раз)
+1. Акаунт Instagram має бути професійним (Business або Creator) - у вас так.
+2. На developers.facebook.com створіть застосунок (тип Business), додайте продукт Instagram (API з входом через Instagram), додайте свій акаунт і згенеруйте токен із правами `instagram_business_basic` та `instagram_business_content_publish`. Скопіюйте токен і числовий ID акаунта. Назви розділів у Meta можуть відрізнятись.
+3. GitHub → репозиторій → Settings → Secrets and variables → Actions: додайте секрети `IG_USER_ID` і `IG_ACCESS_TOKEN`; за потреби змінну `SITE_URL`.
+4. Actions → «Instagram carousel» → Run workflow (за замовчуванням `dry = true`): у результаті запуску завантажте артефакт `instagram-preview` і перегляньте слайди та підпис.
+5. Перший реальний пост: Run workflow, зніміть `dry`, вкажіть `slug` (наприклад, `ud-001`). Далі пости виходитимуть за розкладом.
+
+### Як це працює
+- `prepare` кладе слайди в `public/assets/ig/` і комітить їх: Vercel деплоїть, після чого `publish` дочікується доступності URL і викликає Instagram API (контейнери для кожного слайда → контейнер каруселі → публікація).
+- Токен лежить лише в секретах GitHub. Довгий токен має обмежений строк дії (приблизно 60 днів): його треба оновлювати, інакше публікація зупиниться.
+- Обмеження API: лише JPEG, до 10 слайдів, ліміт публікацій за добу (десятки, для вас неважливий), теги Instagram Shopping через API не ставляться.
+- Локальна перевірка без акаунта: `pip install pillow` і `python scripts/instagram.py dry --slug ud-001` (слайди з'являться в `instagram-preview/`).
