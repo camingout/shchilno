@@ -130,25 +130,28 @@ def caption(p, out):
     L.append('Доставка Новою поштою по Україні, самовивіз у Києві.')
     L.append(f"Замовити: посилання в шапці профілю або {SITE.split('://')[1]}/product/{p['slug']}")
     return '\n'.join(L) + '\n\n' + HASHTAGS
+def alt(t): return t[:100]  # альтернативний текст слайда (до 100 символів)
 def build(p, out, outdir):
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
-    imgdir = ROOT / 'public' / 'assets' / 'img' / p['slug']; ai = False; slides = [slide('cover', p)]
+    imgdir = ROOT / 'public' / 'assets' / 'img' / p['slug']; ai = False
+    n_alive = len([1 for c, _ in alive(p, out) if c]) or 1
+    slides = [(slide('cover', p), alt(f"Ущільнювач {p['code']} для міжкімнатних дверей: {ncol(n_alive)}, від {p['price']} грн за 1 м"))]
     gen = sorted(imgdir.glob('[0-9]*.*'), key=lambda f: int(re.match(r'\d+', f.name).group())) if imgdir.exists() else []
     colorslides = []
     for c, cs in alive(p, out):
         if not c: continue
         own = next(iter(sorted(imgdir.glob(f'{cs}.*'))), None) if imgdir.exists() else None
-        if own: ai |= b'trainedAlgorithmicMedia' in own.read_bytes(); colorslides.append(photo(own))
-        else: colorslides.append(slide('color', p, c))
+        if own: ai |= b'trainedAlgorithmicMedia' in own.read_bytes(); colorslides.append((photo(own), alt(f"Ущільнювач {p['code']} для дверей, колір {c.lower()}, фото")))
+        else: colorslides.append((slide('color', p, c), alt(f"Ущільнювач {p['code']} для дверей, колір {c.lower()}, переріз профілю, {price(p, c)} грн за 1 м")))
     photos = []
-    for f in gen[:2]: ai |= b'trainedAlgorithmicMedia' in f.read_bytes(); photos.append(photo(f))
+    for k, f in enumerate(gen[:2], 1): ai |= b'trainedAlgorithmicMedia' in f.read_bytes(); photos.append((photo(f), alt(f"Ущільнювач {p['code']} для міжкімнатних дверей, фото виробу {k}")))
     room = 10 - 1 - len(colorslides)
     if room < 0: print(f'УВАГА: {p["code"]}: кольорів забагато для каруселі (макс. 9), зайві відкинуто'); colorslides = colorslides[:9]; room = 0
     slides += photos[:room] + colorslides
-    names = []
-    for i, im in enumerate(slides, 1):
-        n = f"{p['slug']}-{i}.jpg"; im.save(outdir / n, 'JPEG', quality=90, optimize=True); names.append(n)
-    return {'slug': p['slug'], 'code': p['code'], 'caption': caption(p, out), 'ai': ai, 'files': names, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    names, alts = [], []
+    for i, (im, a) in enumerate(slides, 1):
+        n = f"{p['slug']}-{i}.jpg"; im.save(outdir / n, 'JPEG', quality=90, optimize=True); names.append(n); alts.append(a)
+    return {'slug': p['slug'], 'code': p['code'], 'caption': caption(p, out), 'ai': ai, 'files': names, 'alts': alts, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ---------- публікація ----------
 def api(method, path, params):
@@ -207,7 +210,8 @@ def publish():
     plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8'))
     uid, token = creds(); uid = check(uid, token)
     urls = [f"{SITE}/assets/ig/{f}" for f in plan['files']]; wait_urls(urls)
-    kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', 'access_token': token})['id'] for u in urls]
+    alts = plan.get('alts') or [''] * len(urls)
+    kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', **({'alt_text': a} if a else {}), 'access_token': token})['id'] for u, a in zip(urls, alts)]
     for k in kids: ready(k, token)
     prm = {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': plan['caption'], 'access_token': token}
     if plan['ai']: prm['is_ai_generated'] = 'true'
@@ -223,7 +227,7 @@ def main(argv):
     out = stock_out(); p = pick(load_state(), out, slug)
     if cmd == 'dry':
         d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
-        plan = build(p, out, d); print(f"Товар: {plan['code']} | слайдів: {len(plan['files'])} | мітка ШІ: {plan['ai']}\nПеревірте файли в {d}\n\n{plan['caption']}")
+        plan = build(p, out, d); print(f"Товар: {plan['code']} | слайдів: {len(plan['files'])} | мітка ШІ: {plan['ai']}\nПеревірте файли в {d}\n\n{plan['caption']}\n\nАльтернативні тексти слайдів:\n" + '\n'.join(f"  {i}. {a}" for i, a in enumerate(plan['alts'], 1)))
     elif cmd == 'prepare':
         d = ROOT / 'public' / 'assets' / 'ig'; shutil.rmtree(d, ignore_errors=True)
         plan = build(p, out, d); json.dump(plan, open(ROOT / 'data' / 'instagram-next.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
