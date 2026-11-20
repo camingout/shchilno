@@ -1,7 +1,7 @@
 // Службові сторінки (Google Merchant Center вимагає контакти, доставку, повернення, умови, конфіденційність)
 module.exports = ({ S, L, SITE, GA, META }) => {
   const iban = L.iban.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim();
-  const req = `<div class="req">ФОП ${L.fop}<br>Ідентифікаційний код (ЗКПО): ${L.taxId}<br>IBAN: ${iban}<br>Адреса: ${S.address}<br>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · E-mail: <a href="mailto:${S.email}">${S.email}</a></div>`;
+  const req = `<div class="req">ФОП ${L.fop}<br>Ідентифікаційний код (ЗКПО): ${L.taxId}<br>IBAN: ${iban}<br>Адреса: ${S.address}<br>Тел.: ${S.phone} · E-mail: ${S.email}</div>`;
   const contact = `<p>Телефон: <a href="tel:${S.tel}">${S.phone}</a><br>E-mail: <a href="mailto:${S.email}">${S.email}</a><br>Адреса: ${S.address}</p>`;
   const wrap = h => `<div class="w doc"><section>${h}</section></div>`;
   return [
