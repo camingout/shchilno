@@ -6,7 +6,11 @@
   "tel": "+380992350284",
   "email": "masiv2204@gmail.com",
   "address": "м. Київ, вул. Марка Вовчка, 14",
-  "handling": "1–2 робочих дні"
+  "handling": "1–2 робочих дні",
+  "social": {
+   "instagram": "https://www.instagram.com/shchilno/",
+   "facebook": "https://www.facebook.com/shchilno/"
+  }
  },
  "colors": {
   "Білий": "#f5f5f2",

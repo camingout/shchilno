@@ -4,6 +4,9 @@ const D = require('../data/products.json'), S = D.site, L = D.legal, P = D.produ
 const SITE = (process.env.SITE_URL || `https://${S.domain}`).replace(/\/$/, '');
 const BRAND = process.env.FEED_BRAND || S.name;
 const root = path.join(__dirname, '..'), out = path.join(root, 'public');
+// Прибираємо старі згенеровані сторінки (напр. колір, якого вже немає в товарі), щоб вони не лишались на сайті
+for (const f of fs.existsSync(out) ? fs.readdirSync(out) : []) if (f.endsWith('.html')) fs.unlinkSync(path.join(out, f));
+fs.rmSync(path.join(out, 'product'), { recursive: true, force: true });
 const w = (f, t) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
 const crypto = require('crypto');
 const hv = f => crypto.createHash('md5').update(fs.readFileSync(path.join(out, 'assets', f))).digest('hex').slice(0, 8);
@@ -46,6 +49,11 @@ const imgsFor = (p, cs) => { let f = []; try { f = fs.readdirSync(path.join(out,
   const u = n => `/assets/img/${p.slug}/${n}`;
   return { col: cs ? f.filter(n => new RegExp(`^${cs}(-\\d+)?\\.(jpe?g|png|webp)$`, 'i').test(n)).sort(nat).map(u) : [], gen: f.filter(n => /^\d+\.(jpe?g|png|webp)$/i.test(n)).sort(nat).map(u) }; };
 const minP = Math.min(...P.map(p => p.price));
+// Соцмережі: data/products.json → site.social (порожнє значення = значок не показується)
+const SOCIAL = [['instagram', 'Instagram', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>'], ['facebook', 'Facebook', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>']];
+const soc = (cls = '') => { const l = SOCIAL.filter(([k]) => (S.social || {})[k]); return l.length ? `<div class="soc${cls ? ' ' + cls : ''}">${l.map(([k, n, ic]) => `<a href="${S.social[k]}" target="_blank" rel="noopener" aria-label="${n}">${ic}${cls ? `<span>${n}</span>` : ''}</a>`).join('')}</div>` : ''; };
+const SAME = SOCIAL.map(([k]) => (S.social || {})[k]).filter(Boolean);
+if (!(S.social || {}).facebook) console.warn('Підказка: додайте адресу сторінки Facebook у data/products.json → site.social.facebook, і значок зʼявиться на сайті');
 const FL = [['Про нас', '/pro-nas'], ['Контакти', '/kontakty'], ['Доставка й оплата', '/dostavka-i-oplata'], ['Повернення й обмін', '/povernennya'], ['Публічна оферта', '/oferta'], ['Конфіденційність', '/konfidentsiinist']];
 
 function page({ title, desc, url, body, ld = [], img, noindex }) {
@@ -65,6 +73,7 @@ ${ld.map(o => `<script type="application/ld+json">${j(o)}</script>`).join('\n')}
 <a class="btn o cartbtn" href="/cart" aria-label="Кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg><span>Кошик</span><span id="cc"></span></a></div></header>
 <main>${body}</main>
 <footer><div class="w"><nav class="fl" aria-label="Інформація">${FL.map(([n, u]) => `<a href="${u}">${n}</a>`).join('')}</nav>
+${soc()}
 <p>ФОП ${L.fop} · ${S.address}</p><p>Тел.: <a href="tel:${S.tel}">${S.phone}</a> · <a href="mailto:${S.email}">${S.email}</a></p><p>© ${new Date().getFullYear()} ${S.name} - інтернет-магазин дверних ущільнювачів.${GA || META ? ' · <a href="#" id="cbs">Налаштування cookie</a>' : ''}</p></div></footer>
 ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
@@ -91,7 +100,7 @@ const hbtn = (v, i) => `<button type="button" aria-pressed="${i === 0}" aria-lab
 w('index.html', page({
   title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
   desc: `Врізні ущільнювачі для міжкімнатних дверей (матеріал: ${MATS_TXT}): ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
-  ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA' },
+  ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA', sameAs: SAME.length ? SAME : undefined },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   body: `<section class="hero"><div class="w"><div class="hero-card">
 <div class="hero-copy"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
@@ -167,7 +176,7 @@ w('cart.html', page({ title: `Кошик | ${S.name}`, desc: 'Оформленн
 <p id="er" class="err" role="alert"></p><button class="btn" type="submit">Відправити замовлення</button></form></div></section></div>` }));
 
 // Службові сторінки
-const SP = require('./pages.js')({ S, L, SITE, GA: !!GA, META: !!META });
+const SP = require('./pages.js')({ S, L, SITE, GA: !!GA, META: !!META, SOC: soc('lab') });
 for (const s of SP) w(`${s.slug}.html`, page({ title: s.title, desc: s.desc, url: '/' + s.slug, body: s.body, noindex: s.noindex }));
 
 // SEO, фавікон, фід

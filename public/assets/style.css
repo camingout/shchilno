@@ -72,3 +72,7 @@ footer{margin-top:24px;padding:32px 0 40px;background:var(--hero);color:#c6d2f0;
 @media(min-width:960px){.bar{flex-wrap:nowrap}nav.m{order:0;width:auto;overflow:visible}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pg>.gal{top:84px}html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 80px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(min-width:700px){.chips{flex-wrap:wrap;overflow:visible;padding-bottom:18px}}
+/* соцмережі */
+.soc{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.soc a{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);display:inline-grid;place-items:center;color:#fff;text-decoration:none;transition:background .15s,border-color .15s}.soc a:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.soc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.soc.lab a{width:auto;padding:0 18px 0 14px;border-radius:999px;grid-auto-flow:column;gap:8px;font:500 .95rem "Nunito Sans",sans-serif;color:var(--fg);border-color:var(--line);background:var(--card)}.soc.lab a:hover{border-color:var(--acc);background:var(--card)}
