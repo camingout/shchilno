@@ -82,12 +82,14 @@ def slide(kind, p, c=None):
     def T(x, y, t, size, fill, bold=True, anchor='la'): dr.text((x * K, y * K), t, font=font(size * K, bold), fill=fill, anchor=anchor)
     mid = N // 2
     if cover:
-        T(72, 60, 'ЩІЛЬНО', 52, '#ffffff'); T(72, 118, 'дверні ущільнювачі', 30, '#c6d2f0', False)
-        sc = 4.6; draw_profile(dr, p['shape'], CYAN, NAVY, (mid - 50 * sc) * K, 190 * K, sc * K, '#ffffff', 3 * K)
-        T(mid, 690, p['code'], 124, '#ffffff', anchor='ma')
-        y = 835
-        for ln in wrap(dr, p['type'], font(40 * K, False), 900 * K)[:2]: T(mid, y, ln, 40, '#c6d2f0', False, 'ma'); y += 52
-        n = len(alive(p, stock_out())); T(mid, 985, f"{ncol(n)}, від {p['price']} ₴ за 1 м", 46, CYAN, anchor='ma')
+        SAFE = 760  # у сітці профілю Instagram (кадр 3:4) видно лише центральні ~810 px слайда
+        T(mid, 52, 'ЩІЛЬНО', 56, '#ffffff', anchor='ma'); T(mid, 120, 'дверні ущільнювачі', 30, '#c6d2f0', False, 'ma')
+        sc = 4.4; draw_profile(dr, p['shape'], CYAN, NAVY, (mid - 50 * sc) * K, 195 * K, sc * K, '#ffffff', 3 * K)
+        T(mid, 670, p['code'], fit(dr, p['code'], 124, SAFE), '#ffffff', anchor='ma')
+        y = 820
+        for ln in wrap(dr, p['type'], font(40 * K, False), SAFE * K)[:2]: T(mid, y, ln, 40, '#c6d2f0', False, 'ma'); y += 52
+        n = len(alive(p, stock_out())); line = f"{ncol(n)}, від {p['price']} ₴ за 1 м"
+        T(mid, 975, line, fit(dr, line, 46, SAFE), CYAN, anchor='ma')
     else:
         T(72, 56, p['code'], 56, INK); T(1008, 62, 'ЩІЛЬНО', 40, '#233d7a', anchor='ra')
         y = 128
@@ -98,6 +100,10 @@ def slide(kind, p, c=None):
         T(mid, 968, f"Матеріал: {material(p, c)}. Від 1 метра, Нова пошта або самовивіз", 32, MUT, False, 'ma')
         T(mid, 1022, S['domain'], 38, '#233d7a', anchor='ma')
     return im.resize((N, N), Image.LANCZOS)
+def fit(dr, text, size, maxw, bold=True, K=2):
+    """Зменшує кегль, поки текст не вміститься в maxw (у координатах слайда 1080)."""
+    while size > 20 and dr.textlength(text, font=font(size * K, bold)) > maxw * K: size -= 2
+    return size
 def photo(path):
     """Фото вписується в квадрат цілком (без обрізання); порожні смуги - продовження країв самого фото."""
     src = Image.open(path).convert('RGB'); w, h = src.size; k = 1080 / max(w, h)
