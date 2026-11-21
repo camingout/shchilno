@@ -12,6 +12,10 @@ on:
         description: "Лише перевірка: слайди й підпис без публікації"
         type: boolean
         default: true
+      facebook_only:
+        description: "Лише Facebook: опублікувати на сторінку вже підготовлений допис (для першої перевірки)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,6 +28,7 @@ jobs:
     env:
       SLUG: ${{ inputs.slug && format('--slug {0}', inputs.slug) || '' }}
       LIVE: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry }}
+      FBONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.facebook_only }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,20 +41,20 @@ jobs:
 
       # --- перевірка без публікації ---
       - name: Dry run
-        if: env.LIVE != 'true'
+        if: env.LIVE != 'true' && env.FBONLY != 'true'
         run: python scripts/instagram.py dry $SLUG
       - uses: actions/upload-artifact@v4
-        if: env.LIVE != 'true'
+        if: env.LIVE != 'true' && env.FBONLY != 'true'
         with:
           name: instagram-preview
           path: instagram-preview/
 
       # --- публікація ---
       - name: Підготувати слайди
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.FBONLY != 'true'
         run: python scripts/instagram.py prepare $SLUG
       - name: Закомітити слайди (запускає деплой на Vercel)
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.FBONLY != 'true'
         run: |
           git config user.name "instagram-bot"
           git config user.email "instagram-bot@users.noreply.github.com"
@@ -57,15 +62,27 @@ jobs:
           git commit -m "Instagram: слайди для публікації" || echo "без змін"
           git push
       - name: Опублікувати (чекає, поки слайди стануть доступні на сайті)
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.FBONLY != 'true'
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
+          FB_POST: ${{ vars.FB_POST }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
         run: python scripts/instagram.py publish
       - name: Зберегти історію публікацій
-        if: env.LIVE == 'true'
+        if: env.LIVE == 'true' && env.FBONLY != 'true'
         run: |
           git add data/instagram-state.json
           git commit -m "Instagram: історія публікацій" || echo "без змін"
           git push
+
+      # --- лише Facebook (перевірка публікації на сторінку без нового посту в Instagram) ---
+      - name: Facebook (лише сторінка)
+        if: env.FBONLY == 'true'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+        run: python scripts/instagram.py facebook

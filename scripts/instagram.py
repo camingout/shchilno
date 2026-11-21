@@ -4,6 +4,7 @@
   python scripts/instagram.py dry [--slug ud-004]      лише показати: слайди в instagram-preview/ і підпис
   python scripts/instagram.py prepare [--slug ud-004]  слайди в public/assets/ig/ + data/instagram-next.json (їх треба задеплоїти)
   python scripts/instagram.py publish                  дочекатись URL слайдів і опублікувати (потрібні IG_USER_ID, IG_ACCESS_TOKEN)
+  python scripts/instagram.py facebook                 лише Facebook: опублікувати вже підготовлений допис на сторінку (FB_POST не потрібен)
 """
 import json, os, re, sys, time, math, shutil, datetime, urllib.request, urllib.parse, urllib.error
 from pathlib import Path
@@ -154,8 +155,8 @@ def build(p, out, outdir):
     return {'slug': p['slug'], 'code': p['code'], 'caption': caption(p, out), 'ai': ai, 'files': names, 'alts': alts, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ---------- публікація ----------
-def api(method, path, params):
-    host, ver = os.environ.get('IG_API_HOST', 'graph.instagram.com'), os.environ.get('IG_API_VERSION', 'v26.0')
+def api(method, path, params, host=None):
+    host, ver = host or os.environ.get('IG_API_HOST', 'graph.instagram.com'), os.environ.get('IG_API_VERSION', 'v26.0')
     url, data = f'https://{host}/{ver}/{path}', None
     q = urllib.parse.urlencode(params)
     if method == 'POST': data = q.encode()
@@ -206,6 +207,31 @@ def _ok(u):
         r = urllib.request.urlopen(urllib.request.Request(u, method='GET'), timeout=30)
         return r.status == 200 and 'image' in (r.headers.get('Content-Type') or '')
     except Exception: return False
+FBH = 'graph.facebook.com'
+def fb_page(tok, ig_id):
+    """Сторінка Facebook: за FB_PAGE_ID або та, до якої підключено Instagram-акаунт; повертає і токен сторінки."""
+    want = os.environ.get('FB_PAGE_ID', '').strip()
+    pages = api('GET', 'me/accounts', {'fields': 'id,name,access_token,instagram_business_account', 'limit': '100', 'access_token': tok}, host=FBH).get('data', [])
+    for pg in pages:
+        if (want and pg['id'] == want) or (not want and (pg.get('instagram_business_account') or {}).get('id') == ig_id): return pg
+    raise RuntimeError('сторінку Facebook не знайдено серед ваших сторінок (потрібен дозвіл pages_show_list; за потреби вкажіть змінну FB_PAGE_ID)')
+def fb_message(plan):
+    t = plan['caption'].rsplit('\n\n', 1)[0]  # без хештегів
+    return re.sub(r'^Замовити:.*$', f"Замовити на сайті: {SITE}/product/{plan['slug']}", t, flags=re.M)
+def fb_publish(plan, tok, ig_id):
+    if tok.startswith('IGA'): raise RuntimeError('токен Instagram (IGAA…) не підходить для Facebook: потрібен токен Facebook (EAA…) з дозволом pages_manage_posts')
+    pg = fb_page(tok, ig_id); pt = pg.get('access_token') or tok
+    urls = [f"{SITE}/assets/ig/{f}" for f in plan['files']]
+    ids = [api('POST', f"{pg['id']}/photos", {'url': u, 'published': 'false', 'access_token': pt}, host=FBH)['id'] for u in urls]
+    prm = {'message': fb_message(plan), 'access_token': pt}
+    for i, pid in enumerate(ids): prm[f'attached_media[{i}]'] = json.dumps({'media_fbid': pid})
+    r = api('POST', f"{pg['id']}/feed", prm, host=FBH)
+    print(f"Facebook: опубліковано допис на сторінці «{pg.get('name', pg['id'])}» ({len(ids)} фото), id {r.get('id')}")
+    return r.get('id')
+def fb_on(): return os.environ.get('FB_POST', '').strip().lower() in ('1', 'true', 'yes')
+def facebook_only():
+    plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8')); uid, tok = creds(); uid = check(uid, tok)
+    wait_urls([f"{SITE}/assets/ig/{f}" for f in plan['files']]); fb_publish(plan, tok, uid)
 def publish():
     plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8'))
     uid, token = creds(); uid = check(uid, token)
@@ -220,10 +246,16 @@ def publish():
     st = load_state(); st['posted'].append({'slug': plan['slug'], 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'id': mid})
     json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"Опубліковано {plan['code']} ({len(kids)} слайдів), media id {mid}")
+    if fb_on():
+        try:
+            fid = fb_publish(plan, token, uid); st = load_state(); st['posted'][-1]['fb'] = fid
+            json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        except Exception as e: print(f"::warning::Facebook не опубліковано: {e} (Instagram уже опубліковано)")
 
 def main(argv):
     cmd = argv[0] if argv else 'dry'; slug = argv[argv.index('--slug') + 1] if '--slug' in argv else None
     if cmd == 'publish': return publish()
+    if cmd == 'facebook': return facebook_only()
     out = stock_out(); p = pick(load_state(), out, slug)
     if cmd == 'dry':
         d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
