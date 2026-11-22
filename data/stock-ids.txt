@@ -14,6 +14,7 @@ ud-002-bilyi                 УД-002, Білий
 ud-002-bezhevyi-508          УД-002, Бежевий 508
 ud-002-bezhevyi-511          УД-002, Бежевий 511
 ud-002-siryi                 УД-002, Сірий
+ud-002-prozoryi              УД-002, Прозорий
 ud-002-temno-korychnevyi     УД-002, Темно-коричневий
 ud-002-korychnevyi           УД-002, Коричневий
 ud-002-chornyi               УД-002, Чорний
