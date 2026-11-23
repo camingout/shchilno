@@ -48,7 +48,7 @@ const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const imgsFor = (p, cs) => { let f = []; try { f = fs.readdirSync(path.join(out, 'assets', 'img', p.slug)); } catch (e) {}
   const u = n => `/assets/img/${p.slug}/${n}`;
   return { col: cs ? f.filter(n => new RegExp(`^${cs}(-\\d+)?\\.(jpe?g|png|webp)$`, 'i').test(n)).sort(nat).map(u) : [], gen: f.filter(n => /^\d+\.(jpe?g|png|webp)$/i.test(n)).sort(nat).map(u) }; };
-const minP = Math.min(...P.map(p => p.price));
+const minP = Math.min(...P.filter(p => !p.noMinPrice).map(p => p.price)); // «від N грн/м» на головній: без товарів із noMinPrice (напр. УП-009 для скла)
 // Соцмережі: data/products.json → site.social (порожнє значення = значок не показується)
 const SOCIAL = [['instagram', 'Instagram', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>'], ['facebook', 'Facebook', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>']];
 const soc = (cls = '') => { const l = SOCIAL.filter(([k]) => (S.social || {})[k]); return l.length ? `<div class="soc${cls ? ' ' + cls : ''}">${l.map(([k, n, ic]) => `<a href="${S.social[k]}" target="_blank" rel="noopener" aria-label="${n}">${ic}${cls ? `<span>${n}</span>` : ''}</a>`).join('')}</div>` : ''; };
