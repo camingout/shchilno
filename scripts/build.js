@@ -80,9 +80,9 @@ ${soc()}
 ${BANNER}<script src="/assets/app.js?v=${V.js}" defer></script></body></html>`;
 }
 
-const card = p => { const vs = variants(p), im = imgsFor(p, vs[0].cs), src = im.col[0] || im.gen[0], allOut = vs.every(v => soldOut(p, v)), h0 = vs[0].c ? C[vs[0].c] : '#b9c3c0';
+const card = p => { const vs = variants(p), fv = vs.find(v => !soldOut(p, v)) || vs[0], im = imgsFor(p, fv.cs), src = im.col[0] || im.gen[0], allOut = vs.every(v => soldOut(p, v)), h0 = fv.c ? C[fv.c] : '#b9c3c0';
   const map = {}; vs.forEach(v => { if (v.c) map[v.c] = vurl(p, v); });
-  return `<a class="card p${allOut ? ' sold' : ''}" href="/product/${p.slug}" data-vid="${vid(p, vs[0])}" data-n="Ущільнювач ${p.code}" data-p="${p.price}" data-h0="${h0}" data-colors='${j(map)}'>${src ? `<div class="ph has"><img src="${src}" alt="Ущільнювач ${p.code}, ${p.type}" loading="lazy"></div>` : `<div class="ph" style="--c:${h0}">${svg(p.shape)}</div>`}
+  return `<a class="card p${allOut ? ' sold' : ''}" href="${vurl(p, fv)}" data-vid="${vid(p, fv)}" data-n="Ущільнювач ${p.code}" data-p="${p.price}" data-h0="${h0}" data-colors='${j(map)}'>${src ? `<div class="ph has"><img src="${src}" alt="Ущільнювач ${p.code}, ${p.type}" loading="lazy"></div>` : `<div class="ph" style="--c:${h0}">${svg(p.shape)}</div>`}
 <div><h3>${p.code}</h3><div class="tag">${p.type}</div></div><div class="dots">${p.colors.slice(0, 7).map(dot).join('')}${p.colors.length > 7 ? `<span class="tag">+${p.colors.length - 7}</span>` : ''}</div>
 <div class="pr"><b>${p.price} ₴</b>${allOut ? '<span class="na-badge">Немає в наявності</span>' : '<span class="tag">за 1 м</span>'}</div></a>`; };
 
@@ -98,7 +98,8 @@ const MATS = [...new Set(P.flatMap(p => variants(p).map(v => matOf(p, v.c))))];
 const MATS_TXT = MATS.map(m => m === 'ПВХ' ? m : low(m)).join(' та ');
 for (const p of P) { const m = (p.material || 'ПВХ').toLowerCase(); for (const [n, re] of [['ПВХ', /пвх/i], ['силікон', /силікон/i]]) if (n.toLowerCase() !== m && !(p.materialByColor && Object.values(p.materialByColor).some(x => x.toLowerCase() === n)) && re.test(p.d)) console.warn(`УВАГА: ${p.code}: material = «${p.material || 'ПВХ'}», але в описі (d) згадано «${n}» - виправте текст опису`); }
 const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C).filter(c => P.some(p => p.colors.includes(c))); // лише кольори, що є в каталозі
-const hbtn = (v, i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
+const HI = Math.max(0, HV.findIndex(v => !soldOut(HERO, v)));
+const hbtn = (v, i) => `<button type="button" aria-pressed="${i === HI}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
 w('index.html', page({
   title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
   desc: `Врізні ущільнювачі для міжкімнатних дверей (матеріал: ${MATS_TXT}): ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
@@ -109,8 +110,8 @@ w('index.html', page({
 <p>Врізні ущільнювачі (${MATS_TXT}) для дерев’яних дверей: тихо зачиняються, не пропускають протяги, захищають коробку й полотно від ударів.</p>
 <ul class="pts"><li>Від 1 метра, одним шматком</li><li>${P.length} профілів і ${ALLC.length} кольорів під паз 3–4 мм</li><li>Підберемо за фото дверної коробки</li></ul>
 <div class="row"><a class="btn cy" href="#catalog">Обрати профіль</a><a class="btn ghost" href="#calc">Скільки метрів?</a></div></div>
-<div class="hero-demo"><div class="demo-art" id="hd" style="--c:${C[HV[0].c]}">${svg(HERO.shape)}</div>
-<div class="demo-meta"><div><b id="hn">${HERO.code}, ${low(HV[0].c)}</b><span>${HERO.type}, від ${HERO.price} ₴ за 1 м</span></div><a class="btn cy" id="hl" href="${vurl(HERO, HV[0])}">Відкрити профіль</a></div>
+<div class="hero-demo"><div class="demo-art" id="hd" style="--c:${C[HV[HI].c]}">${svg(HERO.shape)}</div>
+<div class="demo-meta"><div><b id="hn">${HERO.code}, ${low(HV[HI].c)}</b><span>${HERO.type}, від ${HERO.price} ₴ за 1 м</span></div><a class="btn cy" id="hl" href="${vurl(HERO, HV[HI])}">Відкрити профіль</a></div>
 <div class="sws" id="hsw" role="group" aria-label="Колір профілю ${HERO.code}">${HV.map(hbtn).join('')}</div></div></div></div></section>
 <section id="catalog"><div class="w"><h2>Каталог ущільнювачів</h2>
 <div class="chips" id="fchips" role="group" aria-label="Фільтр за кольором"><button type="button" class="chip" aria-pressed="true" data-c="">Усі кольори</button>${ALLC.map(c => `<button type="button" class="chip" aria-pressed="false" data-c="${c}" data-h="${C[c]}">${dot(c)}${c}</button>`).join('')}</div>
@@ -182,7 +183,8 @@ const SP = require('./pages.js')({ S, L, SITE, GA: !!GA, META: !!META, SOC: soc(
 for (const s of SP) w(`${s.slug}.html`, page({ title: s.title, desc: s.desc, url: '/' + s.slug, body: s.body, noindex: s.noindex }));
 
 // SEO, фавікон, фід
-const urls = ['/', ...P.flatMap(p => variants(p).map(v => vurl(p, v))), ...SP.filter(s => !s.noindex).map(s => '/' + s.slug)];
+const urls = ['/', ...P.flatMap(p => variants(p).filter(v => !soldOut(p, v)).map(v => vurl(p, v))), // у sitemap лише сторінки, що є в наявності (сторінки відсутніх лишаються на сайті)
+   ...SP.filter(s => !s.noindex).map(s => '/' + s.slug)];
 w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 w('robots.txt', `User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /thanks\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 w('favicon.svg', mark); w('logo.svg', mark);
