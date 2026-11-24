@@ -27,6 +27,8 @@ const svg = s => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule=
 const dot = c => `<span class="sw" style="background:${C[c]}" title="${c}"></span>`;
 const j = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const low = s => s.charAt(0).toLowerCase() + s.slice(1);
+// Перше речення опису, скорочене до n символів по слову (для метаопису: Google показує ~160 символів)
+const brief = (t, n) => { const s = t.split(/(?<=[.!?])\s+/)[0]; if (s.length <= n) return s; const c = s.slice(0, n); return c.slice(0, c.lastIndexOf(' ')).replace(/[,;:\s]+$/, '') + '…'; };
 const logo = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="lc"><rect width="80" height="100"/></clipPath></defs><path d="M8 96V6H92V96H80V18H20V96Z" fill="var(--la)"/><rect x="24" y="22" width="52" height="74" fill="var(--lb)"/><circle cx="80" cy="58" r="13" fill="var(--bg)" clip-path="url(#lc)"/><circle cx="80" cy="58" r="8.5" fill="var(--la)"/><circle cx="35" cy="60" r="3.4" fill="var(--la)"/></svg>';
 const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#fff"/><g transform="translate(10 10) scale(.8)"><clipPath id="c"><rect width="80" height="100"/></clipPath><path d="M8 96V6H92V96H80V18H20V96Z" fill="#233d7a"/><rect x="24" y="22" width="52" height="74" fill="#47c7f6"/><circle cx="80" cy="58" r="13" fill="#ffffff" clip-path="url(#c)"/><circle cx="80" cy="58" r="8.5" fill="#233d7a"/><circle cx="35" cy="60" r="3.4" fill="#233d7a"/></g></svg>';
 const price = (p, c) => p.price + ((p.x && p.x[c]) || 0);
@@ -137,7 +139,7 @@ for (const p of P) for (const v of variants(p)) {
   const gal = imgs.length ? `<div class="ph big has" id="ph"><img id="gm" src="${imgs[0]}" alt="${alt}"></div>` + (imgs.length > 1 ? `<div class="ths">${imgs.map((u, i) => `<button type="button" class="th" aria-pressed="${i === 0}" data-s="${u}" aria-label="Фото ${i + 1}"><img src="${u}" alt="" loading="lazy"></button>`).join('')}</div>` : '') : `<div class="ph big" id="ph" style="--c:${v.c ? C[v.c] : '#b9c3c0'}">${svg(p.shape)}</div>`;
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
-    desc: `${p.d}${v.c ? ' Колір: ' + lc + '.' : ''} Ціна ${pr} грн за 1 м, від 1 м, Нова пошта або самовивіз.`.slice(0, 300),
+    desc: `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}: ${pr} грн за 1 м, від 1 м, доставка Новою поштою. ${brief(p.d, 80)}`,
     ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
