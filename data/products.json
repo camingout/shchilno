@@ -33,7 +33,7 @@
    "shelf": "10 мм",
    "material": "",
    "mount": "",
-   "price": 21,
+   "price": 23,
    "shape": "h",
    "colors": [
     "Білий",
@@ -58,7 +58,7 @@
    "shelf": "12 мм",
    "material": "",
    "mount": "",
-   "price": 22,
+   "price": 24,
    "shape": "h",
    "colors": [
     "Білий",
@@ -83,7 +83,7 @@
    "shelf": "12 мм",
    "material": "",
    "mount": "",
-   "price": 22,
+   "price": 24,
    "shape": "h",
    "colors": [
     "Білий",
@@ -102,7 +102,7 @@
    "shelf": "10 мм",
    "material": "",
    "mount": "",
-   "price": 22,
+   "price": 24,
    "shape": "w",
    "colors": [
     "Білий",
@@ -126,7 +126,7 @@
    "shelf": "10 мм",
    "material": "",
    "mount": "Ніжкою в боковий паз 3 мм",
-   "price": 22,
+   "price": 24,
    "shape": "p",
    "colors": [
     "Білий",
@@ -153,7 +153,7 @@
    "shelf": "11 мм",
    "material": "",
    "mount": "Ніжкою в боковий паз 3 мм",
-   "price": 22,
+   "price": 24,
    "shape": "p",
    "colors": [
     "Білий",
@@ -179,7 +179,7 @@
    "shelf": "12 мм",
    "material": "",
    "mount": "",
-   "price": 27,
+   "price": 29,
    "shape": "w",
    "colors": [
     "Білий",
@@ -199,7 +199,7 @@
    "shelf": "9,5 мм",
    "material": "",
    "mount": "Ніжкою в паз 3 мм",
-   "price": 21,
+   "price": 23,
    "shape": "d",
    "colors": [
     "Білий",
@@ -218,7 +218,7 @@
    "shelf": "9,5 мм",
    "material": "",
    "mount": "Ніжкою в паз 3 мм",
-   "price": 21,
+   "price": 23,
    "shape": "h",
    "colors": [
     "Білий",
@@ -238,7 +238,7 @@
    "shelf": "8,5 мм",
    "material": "",
    "mount": "",
-   "price": 21,
+   "price": 23,
    "shape": "h",
    "colors": [
     "Сірий"
