@@ -184,6 +184,22 @@ def creds():
     os.environ.setdefault('IG_API_HOST', 'graph.facebook.com' if tok.startswith('EAA') else 'graph.instagram.com')
     if not os.environ['IG_API_HOST']: os.environ['IG_API_HOST'] = 'graph.instagram.com'
     return uid, tok
+PERMS = None
+PERMHINT = """Схоже, токену бракує дозволу або доступу до акаунта. Перегенеруйте токен (наприклад, у Graph API Explorer): позначте instagram_basic, instagram_content_publish, pages_show_list, pages_read_engagement та pages_manage_posts; у діалозі Facebook оберіть сторінку «Щільно» та акаунт Instagram; обміняйте токен на довгий і замініть секрет IG_ACCESS_TOKEN."""
+def perms(tok):
+    """Множина наданих дозволів токена Facebook або None, якщо дізнатись не вдалося."""
+    try: r = api('GET', 'me/permissions', {'access_token': tok}, host=FBH)
+    except RuntimeError: return None
+    if 'data' not in r: return None
+    return {x.get('permission') for x in r['data'] if x.get('status') == 'granted'}
+def explain(e):
+    msg = str(e); m = re.search(r'"code":\s*(\d+)', msg); code = int(m.group(1)) if m else 0; http = re.match(r'Instagram API (\d+)', msg)
+    if code in (10, 200, 3) or (http and http.group(1) == '403'): hint = PERMHINT
+    elif code == 190: hint = HINT
+    elif code in (4, 17, 32, 613): hint = 'Перевищено ліміт запитів Instagram: спробуйте пізніше.'
+    elif code in (9004, 9007) or 'image' in msg.lower(): hint = 'Instagram не зміг отримати або обробити зображення: перевірте, що слайди відкриваються на сайті (завершився деплой) і це JPEG.'
+    else: hint = 'Перевірте текст помилки вище; якщо незрозуміло, надішліть його розробнику (токен у ньому не виводиться).'
+    return f"Помилка: {msg}\n{hint}"
 def check(uid, tok):
     host = os.environ['IG_API_HOST']
     kind = 'IGAA… (Instagram)' if tok.startswith('IGA') else 'EAA… (Facebook)' if tok.startswith('EAA') else 'невідомий (очікується IGAA… або EAA…)'
@@ -192,6 +208,12 @@ def check(uid, tok):
         r = api('GET', 'me', {'fields': 'user_id,username', 'access_token': tok}) if host == 'graph.instagram.com' else api('GET', uid, {'fields': 'username', 'access_token': tok})
     except RuntimeError as e:
         sys.exit(f"Токен не прийнято: {e}\n{HINT}")
+    global PERMS
+    if host == FBH:
+        PERMS = perms(tok)
+        if PERMS is not None:
+            print('Дозволи токена: ' + (', '.join(sorted(PERMS)) or '(жодного)'))
+            if 'instagram_content_publish' not in PERMS: sys.exit('У токені немає дозволу instagram_content_publish: публікація в Instagram неможлива.\n' + PERMHINT)
     real = str(r.get('user_id') or uid)  # у відповіді /me поле id - це інший (app-scoped) ідентифікатор
     print(f"Акаунт: @{r.get('username', '?')} (ID {real})" + ('' if real == uid else f"; у IG_USER_ID було {uid} - використовую ID з токена"))
     return real
@@ -252,7 +274,9 @@ def publish():
     st = load_state(); st['posted'].append({'slug': plan['slug'], 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'id': mid})
     json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"Опубліковано {plan['code']} ({len(kids)} слайдів), media id {mid}")
-    if fb_on():
+    if fb_on() and PERMS is not None and 'pages_manage_posts' not in PERMS:
+        print('::warning::Facebook пропущено: у токені немає дозволу pages_manage_posts (Instagram опубліковано). ' + PERMHINT)
+    elif fb_on():
         try:
             fid = fb_publish(plan, token, uid); st = load_state(); st['posted'][-1]['fb'] = fid
             json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -260,8 +284,10 @@ def publish():
 
 def main(argv):
     cmd = argv[0] if argv else 'dry'; slug = argv[argv.index('--slug') + 1] if '--slug' in argv else None
-    if cmd == 'publish': return publish()
-    if cmd == 'facebook': return facebook_only()
+    try:
+        if cmd == 'publish': return publish()
+        if cmd == 'facebook': return facebook_only()
+    except RuntimeError as e: sys.exit(explain(e))
     out = stock_out(); p = pick(load_state(), out, slug)
     if cmd == 'dry':
         d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
