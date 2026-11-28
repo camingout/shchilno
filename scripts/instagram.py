@@ -22,7 +22,20 @@ SH = {  # перерізи профілів (ті самі контури, що 
  'w': 'M26 14H72V62H26ZM34 22H64V54H34ZM26 14L8 22V27L26 23ZM72 14L90 22V27L72 23ZM54 62H62V76L69 80L62 84V90L69 94L62 98H54L47 94L54 90V84L47 80L54 76Z'}
 FB = ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf']
 FR = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf']
-HASHTAGS = '#ущільнювач #ущільнювачдлядверей #міжкімнатнідвері #двері #фурнітурадлядверей #ремонт #київ #щільно'
+THEMES = [dict(bg=NAVY, brand='#ffffff', sub='#c6d2f0', shape=CYAN, edge='#ffffff', code='#ffffff', type='#c6d2f0', line=CYAN),   # темна
+          dict(bg=BG, brand='#233d7a', sub=MUT, shape='#233d7a', edge='#7b86a6', code=INK, type=MUT, line='#233d7a')]              # світла
+# --- різноманітність підписів: добираються за номером допису, сусідні дописи не збігаються ---
+INTROS = ["Ущільнювач {code} для міжкімнатних дверей: {type}.", "{code}: {type}. Врізний ущільнювач для міжкімнатних дверей.", "Підбираєте ущільнювач для дверей? Зверніть увагу на {code} ({type}).",
+          "Профіль {code} ({type}) для дерев’яних міжкімнатних дверей.", "Тихі й щільні двері починаються з правильного профілю. Сьогодні: {code}, {type}.", "Ущільнювач {code} - {type}. Врізається в паз дверної коробки."]
+COLS = ["Кольори: {v}.", "Доступні кольори: {v}.", "Колірна гама: {v}.", "Обирайте з кольорів: {v}."]
+MATS = ["Матеріал: {v}.", "Виготовлений з: {v}.", "З чого зроблений: {v}."]
+PRICES = ["Ціна: від {p} ₴ за 1 м{e}. Продаємо від 1 метра одним шматком.", "Від {p} ₴ за метр{e}. Відрізаємо потрібну довжину, мінімум 1 м.", "{p} ₴ за 1 м{e}: беріть рівно стільки, скільки потрібно, від 1 метра."]
+SHIP = ["Доставка Новою поштою по Україні, самовивіз у Києві.", "Відправляємо Новою поштою або можна забрати у Києві.", "Нова пошта по Україні або самовивіз у Києві."]
+TIPS = ["Порада: перед замовленням виміряйте ширину паза в коробці (зазвичай 3 або 4 мм).", "Порада: на один стандартний дверний блок потрібно близько 5 м ущільнювача.",
+        "Порада: не впевнені, який профіль підійде? Надішліть фото дверної коробки, і ми підберемо.", "Порада: колір ущільнювача зазвичай підбирають під колір коробки або полотна.",
+        "Порада: перед встановленням очистіть паз від пилу й залишків фарби."]
+CTAS = ["Замовити: посилання в шапці профілю або {u}", "Детальніше й замовлення: {u}", "Усі деталі на сторінці товару: {u}", "Замовлення та характеристики: {u}"]
+TAGPOOL = ['#ущільнювач', '#ущільнювачдлядверей', '#міжкімнатнідвері', '#двері', '#фурнітурадлядверей', '#ремонт', '#київ', '#щільно', '#дверніущільнювачі', '#ремонтквартири', '#будматеріали', '#домашнійкомфорт']
 
 # ---------- дані ----------
 def stock_out():
@@ -76,20 +89,20 @@ def wrap(dr, text, f, maxw):
         if dr.textlength(t, font=f) <= maxw or not cur: cur = t
         else: lines.append(cur); cur = w
     return lines + ([cur] if cur else [])
-def slide(kind, p, c=None):
-    K, N = 2, 1080; cover = kind == 'cover'
-    im = Image.new('RGB', (N * K, N * K), NAVY if cover else BG); dr = ImageDraw.Draw(im)
+def slide(kind, p, c=None, theme=0):
+    K, N = 2, 1080; cover = kind == 'cover'; TH = THEMES[theme % 2]
+    im = Image.new('RGB', (N * K, N * K), TH['bg'] if cover else BG); dr = ImageDraw.Draw(im)
     def T(x, y, t, size, fill, bold=True, anchor='la'): dr.text((x * K, y * K), t, font=font(size * K, bold), fill=fill, anchor=anchor)
     mid = N // 2
     if cover:
         SAFE = 760  # у сітці профілю Instagram (кадр 3:4) видно лише центральні ~810 px слайда
-        T(mid, 52, 'ЩІЛЬНО', 56, '#ffffff', anchor='ma'); T(mid, 120, 'дверні ущільнювачі', 30, '#c6d2f0', False, 'ma')
-        sc = 4.4; draw_profile(dr, p['shape'], CYAN, NAVY, (mid - 50 * sc) * K, 195 * K, sc * K, '#ffffff', 3 * K)
-        T(mid, 670, p['code'], fit(dr, p['code'], 124, SAFE), '#ffffff', anchor='ma')
+        T(mid, 52, 'ЩІЛЬНО', 56, TH['brand'], anchor='ma'); T(mid, 120, 'дверні ущільнювачі', 30, TH['sub'], False, 'ma')
+        sc = 4.4; draw_profile(dr, p['shape'], TH['shape'], TH['bg'], (mid - 50 * sc) * K, 195 * K, sc * K, TH['edge'], 3 * K)
+        T(mid, 670, p['code'], fit(dr, p['code'], 124, SAFE), TH['code'], anchor='ma')
         y = 820
-        for ln in wrap(dr, p['type'], font(40 * K, False), SAFE * K)[:2]: T(mid, y, ln, 40, '#c6d2f0', False, 'ma'); y += 52
+        for ln in wrap(dr, p['type'], font(40 * K, False), SAFE * K)[:2]: T(mid, y, ln, 40, TH['type'], False, 'ma'); y += 52
         n = len(alive(p, stock_out())); line = f"{ncol(n)}, від {p['price']} ₴ за 1 м"
-        T(mid, 975, line, fit(dr, line, 46, SAFE), CYAN, anchor='ma')
+        T(mid, 975, line, fit(dr, line, 46, SAFE), TH['line'], anchor='ma')
     else:
         T(72, 56, p['code'], 56, INK); T(1008, 62, 'ЩІЛЬНО', 40, '#233d7a', anchor='ra')
         y = 128
@@ -127,22 +140,26 @@ def pick(state, out, slug=None):
         sys.exit(f'Товар {slug} не знайдено або його немає в наявності')
     last = {x['slug']: x['at'] for x in state['posted']}
     return min(cand, key=lambda p: (last.get(p['slug'], ''), P.index(p)))
-def caption(p, out):
+def caption(p, out, n=0):
+    """Повертає {'body', 'cta', 'tags'}: текст змінюється від допису до допису (сусідні не збігаються)."""
     vs = alive(p, out); cols = [c for c, _ in vs if c]
-    L = [f"Ущільнювач {p['code']} для міжкімнатних дверей - {p['type'].lower() if not p['type'].startswith(('Д', 'З', 'Р', 'М', 'Н', 'П')) else p['type']}."]
-    if cols: L.append(f"Кольори: {', '.join(c.lower() for c in cols)}.")
-    mats = sorted({material(p, c) for c, _ in vs}); L.append(f"Матеріал: {' / '.join(mats)}.")
+    typ = p['type'].lower() if not p['type'].startswith(('Д', 'З', 'Р', 'М', 'Н', 'П')) else p['type']
+    mats = ' / '.join(sorted({material(p, c) for c, _ in vs}))
     extra = [f"{c.lower()} +{(p.get('x') or {})[c]} ₴" for c in cols if (p.get('x') or {}).get(c)]
-    L.append(f"Ціна: від {p['price']} ₴ за 1 м" + (f" ({', '.join(extra)})" if extra else '') + ". Продаємо від 1 метра одним шматком.")
-    L.append('Доставка Новою поштою по Україні, самовивіз у Києві.')
-    L.append(f"Замовити: посилання в шапці профілю або {SITE.split('://')[1]}/product/{p['slug']}")
-    return '\n'.join(L) + '\n\n' + HASHTAGS
+    parts = {'cols': COLS[(n + 1) % len(COLS)].format(v=', '.join(c.lower() for c in cols)) if cols else '',
+             'mats': MATS[(n + 2) % len(MATS)].format(v=mats), 'price': PRICES[(n + 1) % len(PRICES)].format(p=p['price'], e=f" ({', '.join(extra)})" if extra else '')}
+    order = [('cols', 'mats', 'price'), ('price', 'cols', 'mats'), ('cols', 'price', 'mats')][n % 3]
+    L = [INTROS[n % len(INTROS)].format(code=p['code'], type=typ)] + [parts[k] for k in order if parts[k]] + [SHIP[(n + 2) % len(SHIP)], TIPS[(n * 3 + len(p['slug'])) % len(TIPS)]]
+    u = f"{SITE.split('://')[1]}/product/{p['slug']}"
+    start = (n * 3) % len(TAGPOOL)
+    return {'body': '\n'.join(L), 'cta': CTAS[n % len(CTAS)].format(u=u), 'tags': ' '.join(TAGPOOL[(start + i) % len(TAGPOOL)] for i in range(8))}
 def alt(t): return t[:100]  # альтернативний текст слайда (до 100 символів)
-def build(p, out, outdir):
+def build(p, out, outdir, state=None):
+    state = state or {'posted': []}; cycle = sum(1 for x in state['posted'] if x['slug'] == p['slug']); n_total = len(state['posted'])
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     imgdir = ROOT / 'public' / 'assets' / 'img' / p['slug']; ai = False
     n_alive = len([1 for c, _ in alive(p, out) if c]) or 1
-    slides = [(slide('cover', p), alt(f"Ущільнювач {p['code']} для міжкімнатних дверей: {ncol(n_alive)}, від {p['price']} грн за 1 м"))]
+    slides = [(slide('cover', p, theme=cycle), alt(f"Ущільнювач {p['code']} для міжкімнатних дверей: {ncol(n_alive)}, від {p['price']} грн за 1 м"))]
     gen = sorted(imgdir.glob('[0-9]*.*'), key=lambda f: int(re.match(r'\d+', f.name).group())) if imgdir.exists() else []
     colorslides = []
     for c, cs in alive(p, out):
@@ -150,6 +167,7 @@ def build(p, out, outdir):
         own = next(iter(sorted(imgdir.glob(f'{cs}.*'))), None) if imgdir.exists() else None
         if own: ai |= b'trainedAlgorithmicMedia' in own.read_bytes(); colorslides.append((photo(own), alt(f"Ущільнювач {p['code']} для дверей, колір {c.lower()}, фото")))
         else: colorslides.append((slide('color', p, c), alt(f"Ущільнювач {p['code']} для дверей, колір {c.lower()}, переріз профілю, {price(p, c)} грн за 1 м")))
+    if len(colorslides) > 1: r = cycle % len(colorslides); colorslides = colorslides[r:] + colorslides[:r]  # при повторній публікації порядок кольорів інший
     photos = []
     for k, f in enumerate(gen[:2], 1): ai |= b'trainedAlgorithmicMedia' in f.read_bytes(); photos.append((photo(f), alt(f"Ущільнювач {p['code']} для міжкімнатних дверей, фото виробу {k}")))
     room = 10 - 1 - len(colorslides)
@@ -158,7 +176,7 @@ def build(p, out, outdir):
     names, alts = [], []
     for i, (im, a) in enumerate(slides, 1):
         n = f"{p['slug']}-{i}.jpg"; im.save(outdir / n, 'JPEG', quality=90, optimize=True); names.append(n); alts.append(a)
-    return {'slug': p['slug'], 'code': p['code'], 'caption': caption(p, out), 'ai': ai, 'files': names, 'alts': alts, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    return {'slug': p['slug'], 'code': p['code'], 'caption': (cp := caption(p, out, n_total))['body'] + '\n' + cp['cta'] + '\n\n' + cp['tags'], 'body': cp['body'], 'cycle': cycle, 'ai': ai, 'files': names, 'alts': alts, 'created': datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
 # ---------- публікація ----------
 def api(method, path, params, host=None):
@@ -243,9 +261,22 @@ def fb_page(tok, ig_id):
     for pg in pages:
         if (want and pg['id'] == want) or (not want and (pg.get('instagram_business_account') or {}).get('id') == ig_id): return pg
     raise RuntimeError('сторінку Facebook не знайдено серед ваших сторінок (потрібен дозвіл pages_show_list; за потреби вкажіть змінну FB_PAGE_ID)')
+def fb_link_on(): return os.environ.get('FB_LINK', 'true').strip().lower() not in ('0', 'false', 'no', 'off')
+def fb_every():
+    try: return max(1, int(os.environ.get('FB_EVERY', '1') or 1))
+    except ValueError: return 1
+def fb_due(st):
+    """Чи настала черга Facebook: публікуємо на сторінку не кожен пост, а кожен FB_EVERY-й (st вже містить поточний)."""
+    since = 0
+    for x in reversed(st['posted'][:-1]):
+        if x.get('fb'): break
+        since += 1
+    return since + 1 >= fb_every()
 def fb_message(plan):
-    t = plan['caption'].rsplit('\n\n', 1)[0]  # без хештегів
-    return re.sub(r'^Замовити:.*$', f"Замовити на сайті: {SITE}/product/{plan['slug']}", t, flags=re.M)
+    if 'body' in plan:
+        return plan['body'] + '\n' + (f"Замовити на сайті: {SITE}/product/{plan['slug']}" if fb_link_on() else 'Деталі та замовлення: пишіть у повідомлення сторінки.')
+    t = plan['caption'].rsplit('\n\n', 1)[0]  # старий формат плану: без хештегів
+    return re.sub(r'^Замовити:.*$', f"Замовити на сайті: {SITE}/product/{plan['slug']}" if fb_link_on() else 'Деталі та замовлення: пишіть у повідомлення сторінки.', t, flags=re.M)
 def fb_publish(plan, tok, ig_id):
     if tok.startswith('IGA'): raise RuntimeError('токен Instagram (IGAA…) не підходить для Facebook: потрібен токен Facebook (EAA…) з дозволом pages_manage_posts')
     pg = fb_page(tok, ig_id); pt = pg.get('access_token') or tok
@@ -276,6 +307,8 @@ def publish():
     print(f"Опубліковано {plan['code']} ({len(kids)} слайдів), media id {mid}")
     if fb_on() and PERMS is not None and 'pages_manage_posts' not in PERMS:
         print('::warning::Facebook пропущено: у токені немає дозволу pages_manage_posts (Instagram опубліковано). ' + PERMHINT)
+    elif fb_on() and not fb_due(load_state()):
+        print(f'Facebook: пропущено за розкладом (FB_EVERY={fb_every()}): на сторінку йде кожен {fb_every()}-й допис.')
     elif fb_on():
         try:
             fid = fb_publish(plan, token, uid); st = load_state(); st['posted'][-1]['fb'] = fid
@@ -288,13 +321,13 @@ def main(argv):
         if cmd == 'publish': return publish()
         if cmd == 'facebook': return facebook_only()
     except RuntimeError as e: sys.exit(explain(e))
-    out = stock_out(); p = pick(load_state(), out, slug)
+    st = load_state(); out = stock_out(); p = pick(st, out, slug)
     if cmd == 'dry':
         d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
-        plan = build(p, out, d); print(f"Товар: {plan['code']} | слайдів: {len(plan['files'])} | мітка ШІ: {plan['ai']}\nПеревірте файли в {d}\n\n{plan['caption']}\n\nАльтернативні тексти слайдів:\n" + '\n'.join(f"  {i}. {a}" for i, a in enumerate(plan['alts'], 1)))
+        plan = build(p, out, d, st); print(f"Товар: {plan['code']} | слайдів: {len(plan['files'])} | мітка ШІ: {plan['ai']}\nПеревірте файли в {d}\n\n{plan['caption']}\n\nАльтернативні тексти слайдів:\n" + '\n'.join(f"  {i}. {a}" for i, a in enumerate(plan['alts'], 1)))
     elif cmd == 'prepare':
         d = ROOT / 'public' / 'assets' / 'ig'; shutil.rmtree(d, ignore_errors=True)
-        plan = build(p, out, d); json.dump(plan, open(ROOT / 'data' / 'instagram-next.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        plan = build(p, out, d, st); json.dump(plan, open(ROOT / 'data' / 'instagram-next.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(f"Підготовлено {plan['code']}: {len(plan['files'])} слайдів у public/assets/ig/")
     else: sys.exit(__doc__)
 if __name__ == '__main__': main(sys.argv[1:])
