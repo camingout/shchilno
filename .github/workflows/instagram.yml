@@ -75,7 +75,7 @@ jobs:
       - name: Зберегти історію публікацій
         if: env.LIVE == 'true' && env.FBONLY != 'true'
         run: |
-          git add data/instagram-state.json
+          git add -A data/
           git commit -m "Instagram: історія публікацій" || echo "без змін"
           git push
 

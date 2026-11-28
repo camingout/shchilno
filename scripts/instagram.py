@@ -186,7 +186,7 @@ def api(method, path, params, host=None):
     if method == 'POST': data = q.encode()
     else: url += '?' + q
     try: return json.load(urllib.request.urlopen(urllib.request.Request(url, data=data, method=method), timeout=60))
-    except urllib.error.HTTPError as e: raise RuntimeError(f'Instagram API {e.code}: {e.read().decode()[:400]}')
+    except urllib.error.HTTPError as e: raise RuntimeError(f'Instagram API {e.code}: {e.read().decode()[:900]}')
 HINT = """Що перевірити:
  1) GitHub → Settings → Secrets and variables → Actions → ВКЛАДКА «Repository secrets» (не Variables): IG_ACCESS_TOKEN та IG_USER_ID, назви точно такі.
  2) У значенні токена лише сам токен: без лапок, пробілів, переносу рядка і слова Bearer. Скопіюйте його повністю.
@@ -210,9 +210,27 @@ def perms(tok):
     except RuntimeError: return None
     if 'data' not in r: return None
     return {x.get('permission') for x in r['data'] if x.get('status') == 'granted'}
+PAUSEF = ROOT / 'data' / 'instagram-pause.json'
+BLOCKHINT = """Meta тимчасово обмежила активність акаунта/застосунку (антиспам-захист): це не проблема дозволів. Що робити: не повторюйте запуски; перевірте статус акаунта в Instagram (Налаштування -> Статус облікового запису) і якість сторінки в Meta Business Suite; якщо вважаєте обмеження помилковим, подайте запит на перегляд; після паузи публікуйте рідше (див. README)."""
+def block_hours(e):
+    """0 - не блокування; 6 - ліміт запитів; 48 - «дію заблоковано» (антиспам)."""
+    msg = str(e); m = re.search(r'"code":\s*(\d+)', msg); code = int(m.group(1)) if m else 0
+    sub = re.search(r'"error_subcode":\s*(\d+)', msg)
+    if (sub and sub.group(1) == '2207051') or 'Дію заблоковано' in msg or 'limit certain activity' in msg or 'limit some activity' in msg or 'ми обмежуємо' in msg: return 48
+    if code in (4, 17, 32, 613): return 6
+    return 0
+def paused():
+    try: until = datetime.datetime.fromisoformat(json.load(open(PAUSEF, encoding='utf-8'))['until'])
+    except Exception: return None
+    return until if until > datetime.datetime.now(datetime.timezone.utc) else None
+def set_pause(hours, why):
+    until = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=hours)
+    json.dump({'until': until.isoformat(), 'reason': str(why)[:300]}, open(PAUSEF, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return until
 def explain(e):
     msg = str(e); m = re.search(r'"code":\s*(\d+)', msg); code = int(m.group(1)) if m else 0; http = re.match(r'Instagram API (\d+)', msg)
-    if code in (10, 200, 3) or (http and http.group(1) == '403'): hint = PERMHINT
+    if block_hours(e): hint = BLOCKHINT
+    elif code in (10, 200, 3) or (http and http.group(1) == '403'): hint = PERMHINT
     elif code == 190: hint = HINT
     elif code in (4, 17, 32, 613): hint = 'Перевищено ліміт запитів Instagram: спробуйте пізніше.'
     elif code in (9004, 9007) or 'image' in msg.lower(): hint = 'Instagram не зміг отримати або обробити зображення: перевірте, що слайди відкриваються на сайті (завершився деплой) і це JPEG.'
@@ -313,14 +331,25 @@ def publish():
         try:
             fid = fb_publish(plan, token, uid); st = load_state(); st['posted'][-1]['fb'] = fid
             json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        except Exception as e: print(f"::warning::Facebook не опубліковано: {e} (Instagram уже опубліковано)")
+        except Exception as e:
+            print(f"::warning::Facebook не опубліковано: {e} (Instagram уже опубліковано)")
+            h = block_hours(e)
+            if h: print(f'::warning::Автопублікацію призупинено до {set_pause(h, e):%Y-%m-%d %H:%M} UTC. ' + BLOCKHINT)
 
 def main(argv):
     cmd = argv[0] if argv else 'dry'; slug = argv[argv.index('--slug') + 1] if '--slug' in argv else None
+    if cmd in ('prepare', 'publish', 'facebook') and not os.environ.get('IG_FORCE'):
+        until = paused()
+        if until:
+            print(f"::warning::Автопублікацію призупинено до {until:%Y-%m-%d %H:%M} UTC (файл data/instagram-pause.json). Щоб відновити раніше, видаліть цей файл. Нічого не зроблено."); return
     try:
         if cmd == 'publish': return publish()
         if cmd == 'facebook': return facebook_only()
-    except RuntimeError as e: sys.exit(explain(e))
+    except RuntimeError as e:
+        h = block_hours(e)
+        if h:
+            until = set_pause(h, e); print(f"::warning::Meta обмежила активність: {e}\nАвтопублікацію призупинено до {until:%Y-%m-%d %H:%M} UTC. {BLOCKHINT}"); return
+        sys.exit(explain(e))
     st = load_state(); out = stock_out(); p = pick(st, out, slug)
     if cmd == 'dry':
         d = ROOT / 'instagram-preview'; shutil.rmtree(d, ignore_errors=True)
