@@ -69,6 +69,8 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           FB_POST: ${{ vars.FB_POST }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_EVERY: ${{ vars.FB_EVERY }}
+          FB_LINK: ${{ vars.FB_LINK }}
         run: python scripts/instagram.py publish
       - name: Зберегти історію публікацій
         if: env.LIVE == 'true' && env.FBONLY != 'true'
@@ -85,4 +87,6 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          FB_EVERY: ${{ vars.FB_EVERY }}
+          FB_LINK: ${{ vars.FB_LINK }}
         run: python scripts/instagram.py facebook
