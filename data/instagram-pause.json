@@ -1,0 +1,4 @@
+{
+ "until": "2026-12-04T03:57:40.351624+00:00",
+ "reason": "Instagram API 403: {\"error\":{\"message\":\"Application request limit reached\",\"code\":4,\"type\":\"OAuthException\",\"error_subcode\":2207051,\"is_transient\":false,\"error_user_msg\":\"Щоб захистити нашу спільноту, ми обмежуємо деяку активність. Повідомте нам, якщо вважаєте, що ми зробили помилку.\",\"error_user_ti"
+}
