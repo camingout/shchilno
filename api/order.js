@@ -1,4 +1,4 @@
-// Vercel Serverless Function: POST /api/order -> Telegram
+// Vercel Serverless Function: POST /api/order -> Google-таблиця (номер замовлення) + Telegram
 // Дані нижче генерує scripts/build.js з data/products.json — не редагуйте вручну
 // Немає в наявності (генерує build.js з data/stock.json): [id, колір | '*' для всього типу]
 const OUT = /*OUTDATA*/[["ud003","*"]]/*OUTEND*/;
@@ -9,7 +9,7 @@ const fail = (res, code, error, why) => res.status(code).json({ ok: false, error
 
 async function handle(req, res) {
   if (req.method === 'GET') { // діагностика: /api/order
-    return res.status(200).json({ ok: true, configured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), products: PRODUCTS.length, node: process.version });
+    return res.status(200).json({ ok: true, configured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), sheets: !!(process.env.SHEETS_URL && process.env.SHEETS_SECRET), products: PRODUCTS.length, node: process.version });
   }
   if (req.method !== 'POST') return fail(res, 405, 'method');
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x';
@@ -35,7 +35,7 @@ async function handle(req, res) {
   if (!pickup && delivery.length < 5) return fail(res, 400, 'Вкажіть місто та відділення Нової пошти');
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 30) return fail(res, 400, 'Кошик порожній');
 
-  let total = 0; const lines = [];
+  let total = 0; const lines = [], plain = [];
   for (const it of b.items) {
     const p = PRODUCTS.find(x => x.id === it.id);
     const m = Math.floor(Number(it.m)), c = String(it.c || '');
@@ -44,31 +44,55 @@ async function handle(req, res) {
     const u = p.price + ((p.x && p.x[c]) || 0); // ціна рахується на сервері
     total += u * m;
     lines.push(`• ${esc(p.code)}${c ? ', ' + esc(c) : ''} — ${m} м × ${u} ₴ = ${u * m} ₴`);
+    plain.push(`${p.code}${c ? ', ' + c : ''}: ${m} м × ${u} ₴ = ${u * m} ₴`);
   }
 
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chat) { console.error('ENV missing: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID'); return fail(res, 500, 'Не вдалося відправити, зателефонуйте нам', 'env'); }
-  const order = now.toString(36).toUpperCase();
-  const head = [`🛒 <b>Нове замовлення №${order}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
+  const sheetsUrl = process.env.SHEETS_URL, sheetsSecret = process.env.SHEETS_SECRET;
+  const tgOn = !!(token && chat), sheetsOn = !!(sheetsUrl && sheetsSecret);
+  if (!tgOn && !sheetsOn) { console.error('ENV missing: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID або SHEETS_URL/SHEETS_SECRET'); return fail(res, 500, 'Не вдалося відправити, зателефонуйте нам', 'env'); }
+  if (sheetsUrl && !sheetsSecret) console.error('SHEETS_URL задано, а SHEETS_SECRET ні: запис у таблицю вимкнено');
+  const key = /^[A-Za-z0-9-]{8,80}$/.test(String(b.key || '')) ? String(b.key) : undefined; // ключ від браузера: повторна відправка не створює дубль
+
+  // 1) таблиця: тут замовлення зберігається й отримує номер
+  let number = null, saved = false, duplicate = false;
+  if (sheetsOn) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Number(process.env.SHEETS_TIMEOUT_MS) || 9000);
+    try {
+      const r = await fetch(sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal, redirect: 'follow',
+        body: JSON.stringify({ secret: sheetsSecret, key, name, phone, email, method: pickup ? 'Самовивіз' : 'Нова пошта', delivery: pickup ? '' : delivery, comment, itemsText: plain.join('\n'), total, consent: true, consentAt: new Date().toISOString() }) });
+      const j = await r.json();
+      if (j && j.ok && j.number) { number = String(j.number); saved = true; duplicate = !!j.duplicate; }
+      else console.error('Sheets відхилила запис:', String(j && j.error).slice(0, 120));
+    } catch (e) { console.error('Sheets недоступна:', e && e.name, e && e.message); }
+    finally { clearTimeout(timer); }
+  }
+  if (duplicate) return res.status(200).json({ ok: true, total, order: number, duplicate: true }); // це замовлення вже прийнято й сповіщено
+  if (!number) number = 'T-' + now.toString(36).toUpperCase(); // запасний номер: у таблицю не потрапило
+
+  // 2) Telegram-сповіщення
+  const head = [`🛒 <b>Нове замовлення №${esc(number)}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
   if (email) head.push(`✉️ ${esc(email)}`);
   head.push(pickup ? '🏬 Самовивіз' : `🚚 Нова пошта: ${esc(delivery)}`);
   if (comment) head.push(`💬 ${esc(comment)}`);
-  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`, '💳 Оплата: переказ на рахунок ФОП (чекаємо оплату)'].join('\n');
-
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
-    });
-    if (!r.ok) {
-      console.error('Telegram error', r.status, await r.text().catch(() => ''));
-      return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'telegram');
-    }
-    return res.status(200).json({ ok: true, total, order });
-  } catch (e) {
-    console.error('Telegram fetch failed', e);
-    return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', 'network');
+  const tail = ['💳 Оплата: переказ на рахунок ФОП (чекаємо оплату)'];
+  if (sheetsOn) tail.push(saved ? '📄 Записано в таблицю' : '⚠️ НЕ записано в таблицю: додайте замовлення вручну');
+  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`, ...tail].join('\n');
+  let tgOk = false;
+  if (tgOn) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true })
+      });
+      tgOk = r.ok;
+      if (!r.ok) console.error('Telegram error', r.status, await r.text().catch(() => ''));
+    } catch (e) { console.error('Telegram fetch failed', e && e.message); }
   }
+  // замовлення прийнято, якщо збереглось у таблиці АБО дійшло в Telegram; обидва збої - помилка покупцю
+  if (!saved && !tgOk) return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', tgOn ? 'telegram' : 'sheets');
+  if (saved && tgOn && !tgOk) console.error(`Замовлення ${number} збережено в таблиці, але Telegram не відповів`);
+  return res.status(200).json({ ok: true, total, order: number });
 }
 
 module.exports = async (req, res) => {

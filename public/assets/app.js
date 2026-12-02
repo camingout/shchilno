@@ -61,19 +61,20 @@ if(cp){var first=true;var draw=function(){var c=ld(),t=0;
  var began=false;f.addEventListener("focusin",function(){if(began)return;began=true;var its=ld().map(it);ev("begin_checkout",{currency:CUR,value:val(its),items:its});fb("InitiateCheckout",Object.assign(fbi(its),{value:val(its)}))});
  f.onsubmit=function(e){e.preventDefault();var c=ld(),btn=f.querySelector("button[type=submit]"),er=$("er");er.textContent="";
   if(!c.length)return;if(!f.elements.consent.checked){er.textContent="Підтвердіть згоду з умовами оферти";return}
-  btn.disabled=true;var E=f.elements;
-  fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:E.name.value,phone:E.phone.value,email:E.email.value,method:E.method.value,delivery:E.delivery.value,comment:E.comment.value,website:E.website.value,consent:E.consent.checked,items:c.map(function(i){return{id:i.id,c:i.c,m:i.m}})})})
+  btn.disabled=true;var E=f.elements;var fp=JSON.stringify(c.map(function(i){return[i.id,i.c,i.m]}))+E.phone.value,ks=null;try{ks=JSON.parse(sessionStorage.getItem("shchilno_key"))}catch(x){}
+  if(!ks||ks.f!==fp){ks={k:(window.crypto&&crypto.randomUUID?crypto.randomUUID():"k"+Date.now()+"-"+Math.random().toString(36).slice(2)),f:fp};try{sessionStorage.setItem("shchilno_key",JSON.stringify(ks))}catch(x){}}
+  fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:E.name.value,phone:E.phone.value,email:E.email.value,method:E.method.value,delivery:E.delivery.value,comment:E.comment.value,website:E.website.value,consent:E.consent.checked,key:ks.k,items:c.map(function(i){return{id:i.id,c:i.c,m:i.m}})})})
   .then(function(r){var st=r.status;return r.json().then(function(j){j.st=st;return j},function(){return{ok:false,st:st}})}).then(function(j){
    if(j.ok){var its=c.map(it),v=val(its);
     ev("add_shipping_info",{currency:CUR,value:v,shipping_tier:E.method.value==="pickup"?"Самовивіз":"Нова пошта",items:its});
     ev("add_payment_info",{currency:CUR,value:v,payment_type:"bank_transfer",items:its});fb("AddPaymentInfo",Object.assign(fbi(its),{value:v}));
     try{sessionStorage.setItem("shchilno_last",JSON.stringify({o:j.order,t:j.total,items:c}))}catch(x){}
-    sv([]);location.href="/thanks?o="+encodeURIComponent(j.order||"")+"&t="+encodeURIComponent(j.total||"")}
+    try{sessionStorage.removeItem("shchilno_key")}catch(x){}sv([]);location.href="/thanks?o="+encodeURIComponent(j.order||"")+"&t="+encodeURIComponent(j.total||"")}
    else{console.error("order failed",j);er.textContent=j.error||(j.st===404?"Сервер замовлень недоступний (/api/order). Зателефонуйте нам.":"Помилка "+(j.st||"")+", зателефонуйте нам");btn.disabled=false}})
   .catch(function(e){console.error(e);er.textContent="Немає звʼязку, спробуйте ще раз або зателефонуйте";btn.disabled=false})};
  draw()}
 // Сторінка «Дякуємо»: purchase (один раз на замовлення)
-if($("tn")){var p=new URLSearchParams(location.search),o=(p.get("o")||"").replace(/[^A-Z0-9]/gi,"").slice(0,12),t=(p.get("t")||"").replace(/[^0-9]/g,"").slice(0,9);
+if($("tn")){var p=new URLSearchParams(location.search),o=(p.get("o")||"").replace(/[^A-Z0-9-]/gi,"").slice(0,16),t=(p.get("t")||"").replace(/[^0-9]/g,"").slice(0,9);
  $("tn").textContent=o||"—";$("ts").textContent=t?uah(t):"—";$("tp").textContent=o||"…";
  var last;try{last=JSON.parse(sessionStorage.getItem("shchilno_last"))}catch(e){}
  if(o&&last&&last.o===o&&last.items){var pk="shchilno_p_"+o,done;try{done=localStorage.getItem(pk)}catch(e){}
