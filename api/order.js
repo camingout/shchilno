@@ -5,9 +5,37 @@ const OUT = /*OUTDATA*/[["ud003","*"]]/*OUTEND*/;
 const PRODUCTS = /*DATA*/[{"id":"ud001","code":"УД-001","price":23,"colors":["Білий","Сірий","Коричневий","Темно-коричневий","Прозорий","Бежевий 511","Чорний","Світло-сірий 305"]},{"id":"ud002","code":"УД-002","price":24,"colors":["Білий","Бежевий 508","Бежевий 511","Сірий","Прозорий","Темно-коричневий","Коричневий","Чорний"]},{"id":"ud0021","code":"УД-002.1","price":24,"colors":["Білий","Темно-коричневий","Сірий","Коричневий","Чорний"]},{"id":"ud003","code":"УД-003","price":24,"colors":["Білий","Бежевий 511","Темно-коричневий","Сірий","Коричневий","Прозорий","Чорний"]},{"id":"ud004","code":"УД-004","price":24,"colors":["Білий","Бежевий 511","Темно-коричневий","Сірий","Коричневий","Прозорий","Чорний"],"x":{"Прозорий":1}},{"id":"ud0041","code":"УД-004.1","price":24,"colors":["Білий","Коричневий","Прозорий","Сірий","Бежевий 511","Темно-коричневий"],"x":{"Прозорий":2}},{"id":"ud005","code":"УД-005","price":29,"colors":["Білий","Бежевий 511","Коричневий","Темно-коричневий","Сірий","Чорний"]},{"id":"ud006","code":"УД-006","price":23,"colors":["Білий","Бежевий 511","Темно-коричневий","Коричневий","Чорний"]},{"id":"ud009","code":"УД-009","price":23,"colors":["Білий","Бежевий 511","Коричневий","Темно-коричневий","Сірий","Чорний"]},{"id":"ud010","code":"УД-010","price":23,"colors":["Сірий"]},{"id":"up009","code":"УП-009","price":13,"colors":["Прозорий"]},{"id":"ud007","code":"УД-007","price":29,"colors":["Прозорий"]}]/*END*/;
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const hits = new Map();
+const envv = k => (process.env[k] || '').trim().replace(/^["']+|["']+$/g, ''); // прибирає пробіли, переноси й лапки, які легко потрапляють у змінні
+const SHEETS_RE = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+\/)?macros\/s\/[^/]+\/exec$/;
+function diagSheets(r, raw, url) {
+  const t = String(raw).replace(/\s+/g, ' ').slice(0, 140);
+  let host = '?'; try { host = new URL(r.url).host; } catch (e) {}
+  let hint;
+  if (!SHEETS_RE.test(url)) hint = /\/dev$/.test(url) ? 'SHEETS_URL закінчується на /dev (тестова адреса): потрібна адреса розгортання, що закінчується на /exec' : 'SHEETS_URL має бути адресою веб-застосунку виду https://script.google.com/macros/s/…/exec (не посилання на таблицю чи редактор)';
+  else if (/accounts\.google\.com|ServiceLogin|Sign in|Увійти|Вхід/i.test(raw) || /accounts\.google\.com/.test(host)) hint = 'розгортання вимагає входу в Google: у Apps Script → Розгорнути → Керувати розгортаннями → Редагувати виберіть «Виконувати від імені: я» та «Доступ: усі», збережіть як нову версію';
+  else if (r.status === 404) hint = 'адресу не знайдено: перевірте SHEETS_URL (розгортання могли видалити) і зробіть нове розгортання';
+  else hint = 'відповідь не схожа на JSON: відкрийте SHEETS_URL у браузері, має показати {"ok":true,"service":"shchilno-orders"}; якщо там помилка скрипта, перевірте код Apps Script і зробіть нову версію розгортання';
+  return `HTTP ${r.status}, хост ${host}, початок відповіді: "${t}". ${hint}`;
+}
+async function checkSheets() {
+  const url = envv('SHEETS_URL'); if (!url) return { ok: false, error: 'SHEETS_URL не задано' };
+  if (!SHEETS_RE.test(url)) return { ok: false, error: diagSheets({ status: 0, url }, '', url) };
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Number(process.env.SHEETS_TIMEOUT_MS) || 9000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow' }); const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch (e) {}
+    return j && j.ok ? { ok: true, service: j.service || null, secretSet: !!envv('SHEETS_SECRET') } : { ok: false, error: diagSheets(r, raw, url) };
+  } catch (e) { return { ok: false, error: 'немає зв’язку з адресою таблиці: ' + (e && e.name) }; }
+  finally { clearTimeout(timer); }
+}
 const fail = (res, code, error, why) => res.status(code).json({ ok: false, error, why });
 
 async function handle(req, res) {
+  if (req.method === 'GET' && new URL(req.url || '/', 'http://x').searchParams.get('check') === 'sheets') { // перевірка зв'язку з таблицею (замовлень не створює)
+    const ip0 = String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'x', k0 = 'chk' + ip0, t0 = Date.now(), a0 = (hits.get(k0) || []).filter(t => t0 - t < 600000);
+    if (a0.length >= 10) return fail(res, 429, 'Забагато перевірок, спробуйте пізніше');
+    a0.push(t0); hits.set(k0, a0);
+    return res.status(200).json(await checkSheets());
+  }
   if (req.method === 'GET') { // діагностика: /api/order
     return res.status(200).json({ ok: true, configured: !!(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID), sheets: !!(process.env.SHEETS_URL && process.env.SHEETS_SECRET), products: PRODUCTS.length, node: process.version });
   }
@@ -48,7 +76,7 @@ async function handle(req, res) {
   }
 
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-  const sheetsUrl = process.env.SHEETS_URL, sheetsSecret = process.env.SHEETS_SECRET;
+  const sheetsUrl = envv('SHEETS_URL'), sheetsSecret = envv('SHEETS_SECRET');
   const tgOn = !!(token && chat), sheetsOn = !!(sheetsUrl && sheetsSecret);
   if (!tgOn && !sheetsOn) { console.error('ENV missing: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID або SHEETS_URL/SHEETS_SECRET'); return fail(res, 500, 'Не вдалося відправити, зателефонуйте нам', 'env'); }
   if (sheetsUrl && !sheetsSecret) console.error('SHEETS_URL задано, а SHEETS_SECRET ні: запис у таблицю вимкнено');
@@ -56,14 +84,16 @@ async function handle(req, res) {
 
   // 1) таблиця: тут замовлення зберігається й отримує номер
   let number = null, saved = false, duplicate = false;
-  if (sheetsOn) {
+  if (sheetsOn && !SHEETS_RE.test(sheetsUrl)) console.error('Sheets: ' + diagSheets({ status: 0, url: sheetsUrl }, '', sheetsUrl)); // неправильна адреса: у мережу не йдемо
+  else if (sheetsOn) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Number(process.env.SHEETS_TIMEOUT_MS) || 9000);
     try {
       const r = await fetch(sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal, redirect: 'follow',
         body: JSON.stringify({ secret: sheetsSecret, key, name, phone, email, method: pickup ? 'Самовивіз' : 'Нова пошта', delivery: pickup ? '' : delivery, comment, itemsText: plain.join('\n'), total, consent: true, consentAt: new Date().toISOString() }) });
-      const j = await r.json();
+      const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch (e) {}
       if (j && j.ok && j.number) { number = String(j.number); saved = true; duplicate = !!j.duplicate; }
-      else console.error('Sheets відхилила запис:', String(j && j.error).slice(0, 120));
+      else if (!j) console.error('Sheets повернула не JSON:', diagSheets(r, raw, sheetsUrl));
+      else console.error('Sheets відхилила запис:', String(j.error).slice(0, 120) + (j.error === 'forbidden' ? ' (SECRET у Vercel не збігається зі SECRET у властивостях скрипту Apps Script)' : ''));
     } catch (e) { console.error('Sheets недоступна:', e && e.name, e && e.message); }
     finally { clearTimeout(timer); }
   }
