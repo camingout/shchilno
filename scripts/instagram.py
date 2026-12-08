@@ -3,6 +3,7 @@
 
   python scripts/instagram.py dry [--slug ud-004]      лише показати: слайди в instagram-preview/ і підпис
   python scripts/instagram.py prepare [--slug ud-004]  слайди в public/assets/ig/ + data/instagram-next.json (їх треба задеплоїти)
+  python scripts/instagram.py status                   показати стан: пауза, наступний товар, остання історія
   python scripts/instagram.py publish                  дочекатись URL слайдів і опублікувати (потрібні IG_USER_ID, IG_ACCESS_TOKEN)
   python scripts/instagram.py facebook                 лише Facebook: опублікувати вже підготовлений допис на сторінку (FB_POST не потрібен)
 """
@@ -155,7 +156,7 @@ def caption(p, out, n=0):
     return {'body': '\n'.join(L), 'cta': CTAS[n % len(CTAS)].format(u=u), 'tags': ' '.join(TAGPOOL[(start + i) % len(TAGPOOL)] for i in range(8))}
 def alt(t): return t[:100]  # альтернативний текст слайда (до 100 символів)
 def build(p, out, outdir, state=None):
-    state = state or {'posted': []}; cycle = sum(1 for x in state['posted'] if x['slug'] == p['slug']); n_total = len(state['posted'])
+    state = state or {'posted': []}; cycle = sum(1 for x in state['posted'] if x['slug'] == p['slug'] and not x.get('skipped')); n_total = len(state['posted'])
     outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True)
     imgdir = ROOT / 'public' / 'assets' / 'img' / p['slug']; ai = False
     n_alive = len([1 for c, _ in alive(p, out) if c]) or 1
@@ -287,6 +288,7 @@ def fb_due(st):
     """Чи настала черга Facebook: публікуємо на сторінку не кожен пост, а кожен FB_EVERY-й (st вже містить поточний)."""
     since = 0
     for x in reversed(st['posted'][:-1]):
+        if x.get('skipped'): continue
         if x.get('fb'): break
         since += 1
     return since + 1 >= fb_every()
@@ -309,19 +311,52 @@ def fb_on(): return os.environ.get('FB_POST', '').strip().lower() in ('1', 'true
 def facebook_only():
     plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8')); uid, tok = creds(); uid = check(uid, tok)
     wait_urls([f"{SITE}/assets/ig/{f}" for f in plan['files']]); fb_publish(plan, tok, uid)
+def save_state(st): json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+def already_posted(plan, uid, tok):
+    """Після помилки перевіряє, чи допис усе ж з'явився в Instagram (останні 6 годин, той самий початок підпису): id або None."""
+    try: r = api('GET', f'{uid}/media', {'fields': 'id,caption,timestamp', 'limit': '5', 'access_token': tok})
+    except RuntimeError: return None
+    head = plan['caption'].split('\n')[0][:50]; now = datetime.datetime.now(datetime.timezone.utc)
+    for m in r.get('data', []):
+        try: age = (now - datetime.datetime.strptime(m.get('timestamp', ''), '%Y-%m-%dT%H:%M:%S%z')).total_seconds()
+        except ValueError: continue
+        if (m.get('caption') or '').startswith(head) and 0 <= age < 6 * 3600: return m.get('id')
+    return None
+def status_lines():
+    st = load_state(); out = stock_out(); L = []
+    u = paused(); L.append(f"Пауза: до {u:%Y-%m-%d %H:%M} UTC (data/instagram-pause.json)" if u else 'Пауза: немає')
+    try: pk = pick(st, out); L.append(f"Наступний за ротацією: {pk['code']} ({pk['slug']})")
+    except (SystemExit, ValueError): L.append('Наступний за ротацією: немає товарів у наявності')
+    fl = {k: v for k, v in (st.get('fails') or {}).items() if v}
+    if fl: L.append('Невдалі спроби: ' + ', '.join(f"{k}: {v}" for k, v in fl.items()) + ' (після 2 поспіль товар переходить у кінець черги)')
+    L.append('Останні публікації: ' + ('; '.join(f"{x['slug']} ({x['at'][:16]}{', пропущено' if x.get('skipped') else ''}{', FB' if x.get('fb') else ''})" for x in st['posted'][-5:]) or 'ще не було'))
+    nx = ROOT / 'data' / 'instagram-next.json'
+    if nx.exists():
+        try: pl = json.load(open(nx, encoding='utf-8')); L.append(f"Підготовлений допис: {pl['slug']}, {len(pl['files'])} слайдів, створено {pl.get('created', '?')[:16]}")
+        except Exception: pass
+    return L
+def print_status():
+    L = status_lines(); print('\n'.join(L)); sf = os.environ.get('GITHUB_STEP_SUMMARY')
+    if sf: open(sf, 'a', encoding='utf-8').write('### Стан автопублікації\n' + '\n'.join('- ' + l for l in L) + '\n')
 def publish():
     plan = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8'))
     uid, token = creds(); uid = check(uid, token)
     urls = [f"{SITE}/assets/ig/{f}" for f in plan['files']]; wait_urls(urls)
     alts = plan.get('alts') or [''] * len(urls)
-    kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', **({'alt_text': a} if a else {}), 'access_token': token})['id'] for u, a in zip(urls, alts)]
-    for k in kids: ready(k, token)
-    prm = {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': plan['caption'], 'access_token': token}
-    if plan['ai']: prm['is_ai_generated'] = 'true'
-    parent = api('POST', f'{uid}/media', prm)['id']; ready(parent, token)
-    mid = api('POST', f'{uid}/media_publish', {'creation_id': parent, 'access_token': token})['id']
+    try:
+        kids = [api('POST', f'{uid}/media', {'image_url': u, 'is_carousel_item': 'true', **({'alt_text': a} if a else {}), 'access_token': token})['id'] for u, a in zip(urls, alts)]
+        for k in kids: ready(k, token)
+        prm = {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': plan['caption'], 'access_token': token}
+        if plan['ai']: prm['is_ai_generated'] = 'true'
+        parent = api('POST', f'{uid}/media', prm)['id']; ready(parent, token)
+        mid = api('POST', f'{uid}/media_publish', {'creation_id': parent, 'access_token': token})['id']
+    except RuntimeError as e:
+        mid = already_posted(plan, uid, token)  # Instagram міг опублікувати допис, попри помилку відповіді
+        if not mid: raise
+        kids = plan['files']
+        print(f"::warning::Instagram повернув помилку, але допис уже опубліковано (id {mid}); записую його в історію. Помилка: {e}")
     st = load_state(); st['posted'].append({'slug': plan['slug'], 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'id': mid})
-    json.dump(st, open(ROOT / 'data' / 'instagram-state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    (st.get('fails') or {}).pop(plan['slug'], None); save_state(st)
     print(f"Опубліковано {plan['code']} ({len(kids)} слайдів), media id {mid}")
     if fb_on() and PERMS is not None and 'pages_manage_posts' not in PERMS:
         print('::warning::Facebook пропущено: у токені немає дозволу pages_manage_posts (Instagram опубліковано). ' + PERMHINT)
@@ -338,6 +373,8 @@ def publish():
 
 def main(argv):
     cmd = argv[0] if argv else 'dry'; slug = argv[argv.index('--slug') + 1] if '--slug' in argv else None
+    if cmd == 'status': return print_status()
+    if cmd in ('prepare', 'dry'): print_status()
     if cmd in ('prepare', 'publish', 'facebook') and not os.environ.get('IG_FORCE'):
         until = paused()
         if until:
@@ -349,6 +386,14 @@ def main(argv):
         h = block_hours(e)
         if h:
             until = set_pause(h, e); print(f"::warning::Meta обмежила активність: {e}\nАвтопублікацію призупинено до {until:%Y-%m-%d %H:%M} UTC. {BLOCKHINT}"); return
+        if cmd == 'publish':  # лічильник невдач: товар, на якому двічі поспіль не вийшло, тимчасово пропускається
+            try:
+                pl = json.load(open(ROOT / 'data' / 'instagram-next.json', encoding='utf-8')); st = load_state(); st.setdefault('fails', {}); n = st['fails'].get(pl['slug'], 0) + 1
+                if n >= 2:  # двічі поспіль не вийшло: товар іде в кінець черги, щоб ротація не застрягала
+                    st['posted'].append({'slug': pl['slug'], 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'id': 'skipped', 'skipped': True}); n = 0
+                    print(f"::warning::{pl['code']}: два збої поспіль, товар переміщено в кінець черги (наступний запуск візьме інший).")
+                st['fails'][pl['slug']] = n; save_state(st)
+            except Exception: pass
         sys.exit(explain(e))
     st = load_state(); out = stock_out(); p = pick(st, out, slug)
     if cmd == 'dry':
