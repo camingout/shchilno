@@ -1,4 +1,4 @@
-// Vercel Serverless Function: POST /api/order -> Google-таблиця (номер замовлення) + Telegram
+// Vercel Serverless Function: POST /api/order -> Telegram, потім Google-таблиця
 // Дані нижче генерує scripts/build.js з data/products.json — не редагуйте вручну
 // Немає в наявності (генерує build.js з data/stock.json): [id, колір | '*' для всього типу]
 const OUT = /*OUTDATA*/[["ud003","*"]]/*OUTEND*/;
@@ -82,32 +82,13 @@ async function handle(req, res) {
   if (sheetsUrl && !sheetsSecret) console.error('SHEETS_URL задано, а SHEETS_SECRET ні: запис у таблицю вимкнено');
   const key = /^[A-Za-z0-9-]{8,80}$/.test(String(b.key || '')) ? String(b.key) : undefined; // ключ від браузера: повторна відправка не створює дубль
 
-  // 1) таблиця: тут замовлення зберігається й отримує номер
-  let number = null, saved = false, duplicate = false;
-  if (sheetsOn && !SHEETS_RE.test(sheetsUrl)) console.error('Sheets: ' + diagSheets({ status: 0, url: sheetsUrl }, '', sheetsUrl)); // неправильна адреса: у мережу не йдемо
-  else if (sheetsOn) {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Number(process.env.SHEETS_TIMEOUT_MS) || 9000);
-    try {
-      const r = await fetch(sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal, redirect: 'follow',
-        body: JSON.stringify({ secret: sheetsSecret, key, name, phone, email, method: pickup ? 'Самовивіз' : 'Нова пошта', delivery: pickup ? '' : delivery, comment, itemsText: plain.join('\n'), total, consent: true, consentAt: new Date().toISOString() }) });
-      const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch (e) {}
-      if (j && j.ok && j.number) { number = String(j.number); saved = true; duplicate = !!j.duplicate; }
-      else if (!j) console.error('Sheets повернула не JSON:', diagSheets(r, raw, sheetsUrl));
-      else console.error('Sheets відхилила запис:', String(j.error).slice(0, 120) + (j.error === 'forbidden' ? ' (SECRET у Vercel не збігається зі SECRET у властивостях скрипту Apps Script)' : ''));
-    } catch (e) { console.error('Sheets недоступна:', e && e.name, e && e.message); }
-    finally { clearTimeout(timer); }
-  }
-  if (duplicate) return res.status(200).json({ ok: true, total, order: number, duplicate: true }); // це замовлення вже прийнято й сповіщено
-  if (!number) number = 'T-' + now.toString(36).toUpperCase(); // запасний номер: у таблицю не потрапило
-
-  // 2) Telegram-сповіщення
-  const head = [`🛒 <b>Нове замовлення №${esc(number)}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
+  // Спочатку надсилаємо в Telegram; цей номер лишається номером для покупця.
+  const telegramNumber = 'T-' + now.toString(36).toUpperCase();
+  const head = [`🛒 <b>Нове замовлення №${esc(telegramNumber)}</b>`, `👤 ${esc(name)}`, `📞 ${esc(phone)}`];
   if (email) head.push(`✉️ ${esc(email)}`);
   head.push(pickup ? '🏬 Самовивіз' : `🚚 Нова пошта: ${esc(delivery)}`);
   if (comment) head.push(`💬 ${esc(comment)}`);
-  const tail = ['💳 Оплата: переказ на рахунок ФОП (чекаємо оплату)'];
-  if (sheetsOn) tail.push(saved ? '📄 Записано в таблицю' : '⚠️ НЕ записано в таблицю: додайте замовлення вручну');
-  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`, ...tail].join('\n');
+  const text = [...head, '', ...lines, '', `<b>Разом: ${total} ₴</b> (без доставки)`, '💳 Оплата: переказ на рахунок ФОП (чекаємо оплату)'].join('\n');
   let tgOk = false;
   if (tgOn) {
     try {
@@ -119,10 +100,26 @@ async function handle(req, res) {
       if (!r.ok) console.error('Telegram error', r.status, await r.text().catch(() => ''));
     } catch (e) { console.error('Telegram fetch failed', e && e.message); }
   }
+  // Таблиця викликається після Telegram, щоб її затримка не завадила сповіщенню.
+  let sheetNumber = null, saved = false, duplicate = false;
+  if (sheetsOn && !SHEETS_RE.test(sheetsUrl)) console.error('Sheets: ' + diagSheets({ status: 0, url: sheetsUrl }, '', sheetsUrl)); // неправильна адреса: у мережу не йдемо
+  else if (sheetsOn) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Number(process.env.SHEETS_TIMEOUT_MS) || 9000);
+    try {
+      const r = await fetch(sheetsUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl.signal, redirect: 'follow',
+        body: JSON.stringify({ secret: sheetsSecret, key, name, phone, email, method: pickup ? 'Самовивіз' : 'Нова пошта', delivery: pickup ? '' : delivery, comment, itemsText: plain.join('\n'), total, consent: true, consentAt: new Date().toISOString() }) });
+      const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch (e) {}
+      if (j && j.ok && j.number) { sheetNumber = String(j.number); saved = true; duplicate = !!j.duplicate; }
+      else if (!j) console.error('Sheets повернула не JSON:', diagSheets(r, raw, sheetsUrl));
+      else console.error('Sheets відхилила запис:', String(j.error).slice(0, 120) + (j.error === 'forbidden' ? ' (SECRET у Vercel не збігається зі SECRET у властивостях скрипту Apps Script)' : ''));
+    } catch (e) { console.error('Sheets недоступна:', e && e.name, e && e.message); }
+    finally { clearTimeout(timer); }
+  }
+  if (saved && sheetNumber !== telegramNumber) console.log(`Номер Telegram ${telegramNumber}; номер Google Sheets ${sheetNumber}`);
   // замовлення прийнято, якщо збереглось у таблиці АБО дійшло в Telegram; обидва збої - помилка покупцю
   if (!saved && !tgOk) return fail(res, 502, 'Не вдалося відправити, зателефонуйте нам', tgOn ? 'telegram' : 'sheets');
-  if (saved && tgOn && !tgOk) console.error(`Замовлення ${number} збережено в таблиці, але Telegram не відповів`);
-  return res.status(200).json({ ok: true, total, order: number });
+  if (saved && tgOn && !tgOk) console.error(`Замовлення ${sheetNumber} збережено в таблиці, але Telegram не відповів`);
+  return res.status(200).json({ ok: true, total, order: tgOk ? telegramNumber : sheetNumber, ...(duplicate ? { duplicate: true } : {}) });
 }
 
 module.exports = async (req, res) => {

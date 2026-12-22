@@ -1,13 +1,15 @@
 # Щільно — магазин дверних ущільнювачів
 
-Статичний сайт (HTML/CSS/JS) + serverless-функція `api/order.js`, що відправляє замовлення в Telegram.
+Статичний сайт (HTML/CSS/JS) + serverless-функція `api/order.js`, що спочатку відправляє замовлення в Telegram, а потім записує його в Google Sheets.
 
 ```
 data/products.json   товари, кольори, ціни, контакти (єдине джерело даних)
 scripts/build.js     генерує public/ (головна, 10 сторінок товарів, кошик, sitemap, robots)
 public/              готовий сайт (коміту підлягає і він)
-api/order.js         POST /api/order -> Telegram (токен лише на сервері)
+api/order.js         POST /api/order -> Telegram, потім Google Sheets (токени лише на сервері)
 ```
+
+Номер `T-...` генерується у Vercel до відправки в Telegram. Google Apps Script може присвоїти запису в таблиці окремий номер.
 
 ## 1. Telegram-бот
 1. У @BotFather: `/newbot` → отримайте **TELEGRAM_BOT_TOKEN**.
