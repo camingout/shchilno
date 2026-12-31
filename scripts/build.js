@@ -124,7 +124,7 @@ const CATALOG_ITEM_LIST = {
         sku: vid(p, fv),
         mpn: vid(p, fv).toUpperCase(),
         brand: { '@type': 'Brand', name: BRAND },
-        category: 'Ущільнювачі для дверей',
+        category: '2047',
         color: fv.c || undefined,
         material: matOf(p, fv.c),
         image: images.length ? images.map(u => SITE + u) : undefined,
