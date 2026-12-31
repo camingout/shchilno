@@ -124,7 +124,7 @@ const CATALOG_ITEM_LIST = {
         sku: vid(p, fv),
         mpn: vid(p, fv).toUpperCase(),
         brand: { '@type': 'Brand', name: BRAND },
-        category: '2047',
+        category: 'Фурнітура та комплектуючі > Дверна фурнітура > Ущільнювачі для дверей',
         color: fv.c || undefined,
         material: matOf(p, fv.c),
         image: images.length ? images.map(u => SITE + u) : undefined,
@@ -183,7 +183,7 @@ for (const p of P) for (const v of variants(p)) {
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
     desc: `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}: ${pr} грн за 1 м, від 1 м, доставка Новою поштою. ${brief(p.d, 80)}`,
-    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, category: '2047', color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
+    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, category: 'Фурнітура та комплектуючі > Дверна фурнітура > Ущільнювачі для дверей', color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
