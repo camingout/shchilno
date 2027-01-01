@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const tag = (n, v) => v === undefined || v === '' ? '' : `      <g:${n}>${esc(v)}</g:${n}>\n`;
 module.exports = ({ P, S, SITE, variants, vid, vurl, price, imgsFor, brand, out, soldOut, matOf }) => {
-  const CATEGORY = '6343'; // Hardware > Building Materials > Door Hardware (уточніть за таксономією Google)
+  const CATEGORY = '505300'; // Hardware > Building Materials > Door Hardware (уточніть за таксономією Google)
   const items = [], missing = [], ids = new Set();
   for (const p of P) for (const v of variants(p)) {
     const id = vid(p, v); if (ids.has(id) || id.length > 50) throw new Error('Некоректний id ' + id); ids.add(id);
