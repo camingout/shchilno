@@ -100,10 +100,52 @@ for (const p of P) { const m = (p.material || 'ПВХ').toLowerCase(); for (cons
 const HERO = P.find(p => p.id === 'ud001'), HV = variants(HERO), ALLC = Object.keys(C).filter(c => P.some(p => p.colors.includes(c))); // лише кольори, що є в каталозі
 const HI = Math.max(0, HV.findIndex(v => !soldOut(HERO, v)));
 const hbtn = (v, i) => `<button type="button" aria-pressed="${i === HI}" aria-label="${v.c}" title="${v.c}" data-h="${C[v.c]}" data-t="${HERO.code}, ${low(v.c)}" data-u="${vurl(HERO, v)}" style="background:${C[v.c]}"></button>`;
+const CATALOG_ITEM_LIST = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Каталог ущільнювачів',
+  itemListOrder: 'https://schema.org/ItemListUnordered',
+  numberOfItems: P.length,
+  itemListElement: P.map((p, i) => {
+    const vs = variants(p);
+    const fv = vs.find(v => !soldOut(p, v)) || vs[0];
+    const pr = price(p, fv.c);
+    const na = soldOut(p, fv);
+    const im = imgsFor(p, fv.cs);
+    const images = im.col.length ? im.col : im.gen;
+    return {
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: `Ущільнювач ${p.code} для дверей (${p.type}${fv.c ? ', ' + fv.c : ''})`,
+        url: SITE + vurl(p, fv),
+        description: p.d,
+        sku: vid(p, fv),
+        mpn: vid(p, fv).toUpperCase(),
+        brand: { '@type': 'Brand', name: BRAND },
+        category: 'Фурнітура та комплектуючі > Дверна фурнітура > Ущільнювачі для дверей',
+        color: fv.c || undefined,
+        material: matOf(p, fv.c),
+        image: images.length ? images.map(u => SITE + u) : undefined,
+        offers: {
+          '@type': 'Offer',
+          url: SITE + vurl(p, fv),
+          priceCurrency: 'UAH',
+          price: String(pr),
+          availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          priceValidUntil: `${new Date().getFullYear() + 1}-12-31`
+        }
+      }
+    };
+  })
+};
 w('index.html', page({
   title: `Ущільнювач для міжкімнатних дверей - купити від ${minP} грн/м | ${S.name}`,
   desc: `Врізні ущільнювачі для міжкімнатних дверей (матеріал: ${MATS_TXT}): ${P.length} профілів, ${ALLC.length} кольорів, від ${minP} грн/м. Замовлення від 1 метра, Нова пошта або самовивіз у Києві.`, url: '/',
   ld: [{ '@context': 'https://schema.org', '@type': 'Store', name: S.name, url: SITE, telephone: S.tel, email: S.email, address: { '@type': 'PostalAddress', streetAddress: 'вул. Марка Вовчка, 14', addressLocality: 'Київ', addressCountry: 'UA' }, areaServed: 'UA', sameAs: SAME.length ? SAME : undefined },
+    CATALOG_ITEM_LIST,
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
   body: `<section class="hero"><div class="w"><div class="hero-card">
 <div class="hero-copy"><h1>Ущільнювач для міжкімнатних дверей - від ${minP} грн/м</h1>
@@ -141,7 +183,7 @@ for (const p of P) for (const v of variants(p)) {
   w(`${url.slice(1)}.html`, page({
     title: `Ущільнювач ${p.code}${lc ? ' ' + lc : ''} для міжкімнатних дверей - ${pr} грн/м`, url, img: imgs[0],
     desc: `Ущільнювач ${p.code}${lc ? ', ' + lc : ''}: ${pr} грн за 1 м, від 1 м, доставка Новою поштою. ${brief(p.d, 80)}`,
-    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
+    ld: [{ '@context': 'https://schema.org', '@type': 'Product', name: `Ущільнювач ${p.code} для дверей (${p.type}${lc ? ', ' + lc : ''})`, description: p.d, sku: vid(p, v), mpn: vid(p, v).toUpperCase(), brand: { '@type': 'Brand', name: BRAND }, category: 'Фурнітура та комплектуючі > Дверна фурнітура > Ущільнювачі для дверей', color: v.c || undefined, material: matOf(p, v.c), image: imgs.length ? imgs.map(u => SITE + u) : undefined,
       offers: { '@type': 'Offer', url: SITE + url, priceCurrency: 'UAH', price: String(pr), availability: na ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', priceValidUntil: `${new Date().getFullYear() + 1}-12-31`, hasMerchantReturnPolicy: ret } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Головна', '/'], ['Ущільнювачі', '/#catalog'], [p.code, url]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) }],
     body: `<div class="w"><div class="bc"><a href="/">Головна</a> › <a href="/#catalog">Ущільнювачі</a> › ${p.code}${lc ? ', ' + lc : ''}</div>
